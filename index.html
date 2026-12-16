@@ -2918,6 +2918,7 @@
       }
 
       .intro-curtain,
+      .gate-screen,
       .fig-controls,
       .media-dock,
       .drop-overlay {
@@ -3106,6 +3107,225 @@
         display: none !important;
       }
     }
+
+    /* =========================================
+       MANDATORY 3D MINIMALIST LOGIN GATE
+    ========================================= */
+    .gate-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background-color: var(--paper);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 18px 48px;
+      overflow: hidden;
+    }
+
+    .gate-screen.hidden {
+      display: none;
+    }
+
+    .gate-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .gate-topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      z-index: 2;
+    }
+
+    .gate-brand-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .gate-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      background: var(--paper-sub);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      transition: background-color var(--t), color var(--t);
+    }
+
+    .gate-theme-btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .gate-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 396px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+    }
+
+    .gate-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--paper-sub);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .gate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+    }
+
+    .gate-card-body {
+      padding: 26px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .gate-emblem {
+      width: 58px;
+      height: 58px;
+    }
+
+    .gate-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gate-title {
+      font-family: var(--font-sans);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .gate-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .gate-google-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      height: 44px;
+      padding: 0 16px;
+      background: var(--ink);
+      color: var(--paper);
+      border: 1px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      transition: background-color var(--t), color var(--t), border-color var(--t);
+    }
+
+    .gate-google-btn:hover {
+      background: var(--c-orange);
+      color: #121212;
+      border-color: #121212;
+    }
+
+    .gate-alt-toggle {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 2px;
+      transition: color var(--t), border-color var(--t);
+    }
+
+    .gate-alt-toggle:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .gate-email-wrap {
+      width: 100%;
+    }
+
+    .gate-footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 32px;
+      padding: 0 18px;
+      border-top: 1px solid var(--rule);
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--ink-faint);
+      z-index: 2;
+    }
+
+    @media (max-width: 820px) {
+      .gate-card-body {
+        padding: 22px 16px 18px;
+      }
+
+      .gate-topbar {
+        padding: 0 12px;
+      }
+
+      .gate-footer {
+        padding: 0 12px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3118,8 +3338,67 @@
     } catch {}
   </script>
 
+  <!-- MANDATORY 3D MINIMALIST GOOGLE LOGIN GATE -->
+  <section class="gate-screen" id="gateScreen" aria-label="Inicio de sesión">
+    <canvas class="gate-canvas" id="gate3dCanvas" aria-hidden="true"></canvas>
+
+    <div class="gate-topbar">
+      <span class="gate-brand-mini">
+        <span class="led" style="background:var(--c-orange);"></span>
+        <span>FOLIO</span>
+      </span>
+      <button type="button" class="gate-theme-btn" id="gateThemeBtn" aria-label="Cambiar tema">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+          <circle cx="8" cy="8" r="5.5"/>
+          <path d="M8 2.5v11A5.5 5.5 0 0 0 8 2.5z" fill="currentColor"/>
+        </svg>
+        <span id="gateThemeLabel">CARBÓN</span>
+      </button>
+    </div>
+
+    <div class="gate-card">
+      <div class="gate-card-head">
+        <span>ACCESO</span>
+        <span class="gate-pill"><span class="led cloud"></span>NUBE</span>
+      </div>
+      <div class="gate-card-body">
+        <span class="folio-mark gate-emblem" aria-hidden="true"></span>
+        <div class="gate-title-group">
+          <h1 class="gate-title">FOLIO</h1>
+          <div class="gate-sub">CAPTURA · ORDENA · CONECTA</div>
+        </div>
+
+        <button type="button" class="gate-google-btn" id="gateGoogleBtn">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M15.5 8.2c0-.6-.1-1.1-.2-1.6H8v3h4.2c-.2 1-.7 1.8-1.6 2.4v2h2.5c1.5-1.4 2.4-3.4 2.4-5.8z"/>
+            <path d="M8 15.8c2.1 0 3.9-.7 5.2-1.9l-2.5-2c-.7.5-1.6.8-2.7.8-2.1 0-3.8-1.4-4.5-3.3H1v2.1c1.3 2.6 4 4.3 7 4.3z"/>
+            <path d="M3.5 9.4c-.2-.5-.3-1-.3-1.6s.1-1.1.3-1.6V4.1H1C.4 5.3 0 6.6 0 7.8s.4 2.5 1 3.7l2.5-2.1z"/>
+            <path d="M8 3.1c1.2 0 2.2.4 3 1.2l2.3-2.3C11.9.7 10.1 0 8 0 5 0 2.3 1.7 1 4.1l2.5 2.1C4.2 4.5 5.9 3.1 8 3.1z"/>
+          </svg>
+          <span>CONTINUAR CON GOOGLE</span>
+        </button>
+
+        <button type="button" class="gate-alt-toggle" id="gateAltToggle">O ENTRAR CON CORREO</button>
+
+        <div class="gate-email-wrap" id="gateEmailWrap" hidden>
+          <form class="auth-email-row" id="gateEmailForm">
+            <input type="email" class="auth-email-input" id="gateEmailInput" placeholder="correo@ejemplo.com" required autocomplete="email">
+            <button type="submit" class="auth-email-submit">ENVIAR</button>
+          </form>
+        </div>
+
+        <div class="auth-msg" id="gateMsg" style="width:100%;" hidden></div>
+      </div>
+    </div>
+
+    <div class="gate-footer">
+      <span>BLOC EDITORIAL</span>
+      <span>ESPACIO PRIVADO · RLS</span>
+    </div>
+  </section>
+
   <!-- SPLIT-VIEWPORT INTRO CURTAIN -->
-  <div class="intro-curtain intro-top" id="introTop" aria-hidden="true">
+  <div class="intro-curtain intro-top done" id="introTop" aria-hidden="true">
     <div class="intro-corners">
       <span class="intro-corners-id"><span class="led" style="background:var(--c-orange);"></span>FOLIO</span>
       <span>BLOC</span>
@@ -3129,12 +3408,12 @@
       <span id="introDigits">00</span><span class="intro-pct">%</span>
     </div>
   </div>
-  <div class="intro-curtain intro-bottom" id="introBottom" aria-hidden="true">
+  <div class="intro-curtain intro-bottom done" id="introBottom" aria-hidden="true">
     <div class="intro-bar-track">
       <div class="intro-bar-fill" id="introBarFill"></div>
     </div>
     <div class="intro-status-wrap">
-      <span class="intro-status" id="introStatus">ÍNDICE</span>
+      <span class="intro-status" id="introStatus">CONECTANDO</span>
     </div>
     <span class="intro-skip">ESC</span>
   </div>
@@ -3710,7 +3989,18 @@
       const welcomeUserLabel = $('welcomeUserLabel');
       const welcomeNewBtn = $('welcomeNewBtn');
       const welcomeContinueBtn = $('welcomeContinueBtn');
+      const gateScreen = $('gateScreen');
+      const gate3dCanvas = $('gate3dCanvas');
+      const gateThemeBtn = $('gateThemeBtn');
+      const gateThemeLabel = $('gateThemeLabel');
+      const gateGoogleBtn = $('gateGoogleBtn');
+      const gateAltToggle = $('gateAltToggle');
+      const gateEmailWrap = $('gateEmailWrap');
+      const gateEmailForm = $('gateEmailForm');
+      const gateEmailInput = $('gateEmailInput');
+      const gateMsg = $('gateMsg');
       let pendingWelcomeUser = null;
+      let hasPlayedSessionIntro = false;
       const authSignedOut = $('authSignedOut');
       const authSignedIn = $('authSignedIn');
       const googleLoginBtn = $('googleLoginBtn');
@@ -4548,6 +4838,11 @@
         updateAuthUI();
 
         if (nextId && nextId !== prevId) {
+          hideGateScreen();
+          if (!hasPlayedSessionIntro) {
+            hasPlayedSessionIntro = true;
+            runIntro(true);
+          }
           try {
             const cached = JSON.parse(localStorage.getItem(getCacheKey()) || 'null');
             if (Array.isArray(cached) && cached.length) {
@@ -4558,24 +4853,62 @@
           } catch {}
           await pullCloudNotes(true);
           maybeShowFirstLoginWelcome(user);
-        } else if (!nextId && prevId) {
+        } else if (!nextId) {
+          hasPlayedSessionIntro = false;
           clearTimeout(cloudSyncTimer);
           dirtyNoteIds.clear();
-          notes = loadNotes();
-          activeId = notes[0]?.id || null;
+          notes = [];
+          activeId = null;
           renderAll();
+          showGateScreen();
         }
       }
 
+      function hasLikelyAuthCallbackOrToken() {
+        if (window.location.hash.includes('access_token') || window.location.search.includes('code=')) {
+          return true;
+        }
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+              const v = localStorage.getItem(k);
+              if (v && v.includes('access_token')) return true;
+            }
+          }
+        } catch {}
+        return false;
+      }
+
       function initSupabaseAuth() {
-        if (!sb) return;
+        if (!sb) {
+          showGateScreen();
+          setAuthMessage(gateMsg, 'SIN CONEXIÓN CON SUPABASE', 'err');
+          return;
+        }
+
+        if (hasLikelyAuthCallbackOrToken()) {
+          hideGateScreen();
+          hasPlayedSessionIntro = true;
+          runIntro(true);
+        } else {
+          showGateScreen();
+        }
+
         sb.auth.getSession().then(({ data }) => {
           if (data?.session?.user) {
             handleSessionChange(data.session.user);
           } else {
+            hasPlayedSessionIntro = false;
+            introActive = false;
+            introTop.classList.add('done');
+            introBottom.classList.add('done');
             updateAuthUI();
+            showGateScreen();
           }
-        }).catch(() => {});
+        }).catch(() => {
+          showGateScreen();
+        });
 
         sb.auth.onAuthStateChange((_event, session) => {
           handleSessionChange(session?.user || null);
@@ -5733,6 +6066,7 @@
         document.documentElement.setAttribute('data-theme', isCarbon ? 'carbon' : 'paper');
         themeBtn.classList.toggle('active', isCarbon);
         themeLabel.textContent = isCarbon ? 'PAPEL' : 'CARBÓN';
+        if (gateThemeLabel) gateThemeLabel.textContent = isCarbon ? 'PAPEL' : 'CARBÓN';
         syncWelcomeThemeButtons();
 
         const font = prefs.font || 'sans';
@@ -5794,6 +6128,49 @@
       catCustomList.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-del-cat]');
         if (btn) deleteCustomCategory(btn.dataset.delCat);
+      });
+
+      // Gate Login Events
+      gateThemeBtn.addEventListener('click', toggleTheme);
+
+      gateAltToggle.addEventListener('click', () => {
+        gateEmailWrap.hidden = !gateEmailWrap.hidden;
+        if (!gateEmailWrap.hidden) gateEmailInput.focus();
+      });
+
+      gateGoogleBtn.addEventListener('click', async () => {
+        if (!sb) {
+          setAuthMessage(gateMsg, 'SDK SUPABASE NO DISPONIBLE', 'err');
+          return;
+        }
+        setAuthMessage(gateMsg, 'REDIRIGIENDO A GOOGLE...');
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo }
+        });
+        if (error) {
+          setAuthMessage(gateMsg, `ERROR GOOGLE: ${error.message}`, 'err');
+        }
+      });
+
+      gateEmailForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!sb) return;
+        const email = gateEmailInput.value.trim();
+        if (!email) return;
+        setAuthMessage(gateMsg, 'ENVIANDO ENLACE...');
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await sb.auth.signInWithOtp({
+          email,
+          options: { emailRedirectTo: redirectTo }
+        });
+        if (error) {
+          setAuthMessage(gateMsg, `ERROR: ${error.message}`, 'err');
+        } else {
+          setAuthMessage(gateMsg, 'ENLACE ENVIADO. REVISA TU CORREO.', 'ok');
+          gateEmailInput.value = '';
+        }
       });
 
       // Auth modal events
@@ -6433,6 +6810,267 @@
         }
       });
 
+      // =========================================
+      // MINIMALIST 3D EDITORIAL BACKGROUND (GATE)
+      // =========================================
+      let gate3dRaf = null;
+      let gate3dRunning = false;
+      let gateMouseX = 0;
+      let gateMouseY = 0;
+      let gateCamX = 0;
+      let gateCamY = 0;
+
+      const GATE_SHEETS = [
+        { x: -395, y: -135, z: 120, w: 126, h: 158, rx: 0.24, ry: -0.38, rz: -0.1,  tab: '#FF4D00' },
+        { x:  405, y:  135, z: 150, w: 134, h: 166, rx: -0.2, ry:  0.36, rz: 0.08,  tab: '#0038FF' },
+        { x: -355, y:  245, z: 210, w: 102, h: 126, rx: 0.16, ry:  0.46, rz: 0.12,  tab: '#B8FF00' },
+        { x:  360, y: -245, z: 195, w: 106, h: 130, rx: -0.28, ry: -0.32, rz: -0.1, tab: '#FFD600' }
+      ];
+
+      const GATE_CUBES = [
+        { x: -500, y:  55,  z: 185, s: 26, a: 0.4, va: 0.007, accent: '#FF4D00' },
+        { x:  495, y: -55,  z: 175, s: 24, a: 1.2, va: -0.006, accent: '#0038FF' },
+        { x:  165, y:  305, z: 230, s: 20, a: 2.1, va: 0.008, accent: '#FF1E8E' },
+        { x: -165, y: -305, z: 225, s: 20, a: 0.9, va: -0.007, accent: '#B8FF00' }
+      ];
+
+      const GATE_WORDS = [
+        { text: 'FOLIO',    x: -440, y: -285, z: 110, size: 14, bold: true },
+        { text: '01',       x:  465, y: -280, z: 130, size: 13, bold: true },
+        { text: 'IDEA',     x: -495, y:  175, z: 165, size: 12, bold: false },
+        { text: '[[ ]]',    x:  470, y:  275, z: 140, size: 13, bold: true },
+        { text: 'SISTEMA',  x: -115, y: -325, z: 190, size: 11, bold: false },
+        { text: 'TAREA',    x:  135, y: -320, z: 200, size: 11, bold: false },
+        { text: '1PX',      x: -435, y:  315, z: 185, size: 11, bold: false },
+        { text: 'BLOC',     x:  475, y: -145, z: 215, size: 11, bold: false },
+        { text: 'RETÍCULA', x: -135, y:  325, z: 195, size: 11, bold: false },
+        { text: '02',       x:  280, y:  320, z: 170, size: 12, bold: true }
+      ];
+
+      function rot3D(px, py, pz, rx, ry, rz) {
+        let y1 = py * Math.cos(rx) - pz * Math.sin(rx);
+        let z1 = py * Math.sin(rx) + pz * Math.cos(rx);
+        let x2 = px * Math.cos(ry) + z1 * Math.sin(ry);
+        let z2 = -px * Math.sin(ry) + z1 * Math.cos(ry);
+        let x3 = x2 * Math.cos(rz) - y1 * Math.sin(rz);
+        let y3 = x2 * Math.sin(rz) + y1 * Math.cos(rz);
+        return [x3, y3, z2];
+      }
+
+      function drawGate3D(time) {
+        if (!gate3dRunning) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = gate3dCanvas.clientWidth || window.innerWidth;
+        const h = gate3dCanvas.clientHeight || window.innerHeight;
+        if (gate3dCanvas.width !== Math.round(w * dpr) || gate3dCanvas.height !== Math.round(h * dpr)) {
+          gate3dCanvas.width = Math.round(w * dpr);
+          gate3dCanvas.height = Math.round(h * dpr);
+        }
+
+        const ctx = gate3dCanvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const isCarbon = document.documentElement.getAttribute('data-theme') === 'carbon';
+        const ink = isCarbon ? '#F6F4EE' : '#121212';
+        const paper = isCarbon ? '#121212' : '#F6F4EE';
+        const paperSub = isCarbon ? '#1A1A1A' : '#EDEAE1';
+        const rule = isCarbon ? '#2A2925' : '#D8D5CC';
+        const muted = isCarbon ? '#7B786F' : '#8C887E';
+
+        gateCamX += (gateMouseX - gateCamX) * 0.05;
+        gateCamY += (gateMouseY - gateCamY) * 0.05;
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const fov = 720;
+        const spreadX = Math.max(0.55, w / 1020);
+        const spreadY = Math.max(0.88, h / 740);
+
+        const project = (wx, wy, wz) => {
+          const [rx, ry, rz] = rot3D(wx * spreadX, wy * spreadY, wz, gateCamY * 0.16, gateCamX * 0.2, 0);
+          const depth = fov + rz + 120;
+          const sc = fov / Math.max(120, depth);
+          return { x: cx + rx * sc, y: cy + ry * sc, s: sc, z: rz };
+        };
+
+        // 1. Subtle 3D spatial grid dots spanning the full viewport
+        ctx.fillStyle = rule;
+        for (let gx = -6; gx <= 6; gx++) {
+          for (let gy = -4; gy <= 4; gy++) {
+            const p = project(gx * 130, gy * 115, 240);
+            ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
+          }
+        }
+
+        // 2. Floating 3D editorial typography tokens
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        GATE_WORDS.forEach((item, idx) => {
+          const floatY = Math.sin(time * 0.0007 + idx * 1.3) * 10;
+          const p = project(item.x, item.y + floatY, item.z);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.22, Math.min(0.7, p.s * 0.65));
+          ctx.fillStyle = item.bold ? ink : muted;
+          ctx.font = `${item.bold ? 600 : 400} ${Math.max(9, Math.round(item.size * p.s))}px "IBM Plex Mono", monospace`;
+          ctx.fillText(item.text, p.x, p.y);
+          ctx.restore();
+        });
+
+        // 3. 3D Wireframe Swiss Folio Sheets with folded corner & vivid flat tab
+        GATE_SHEETS.forEach((sh, idx) => {
+          const t = time * 0.001;
+          const rx = sh.rx + Math.sin(t * 0.55 + idx) * 0.16;
+          const ry = sh.ry + Math.cos(t * 0.45 + idx * 1.4) * 0.24;
+          const rz = sh.rz + Math.sin(t * 0.35 + idx) * 0.06;
+          const floatY = Math.sin(t * 0.7 + idx * 1.7) * 12;
+
+          const hw = sh.w / 2;
+          const hh = sh.h / 2;
+          const fold = 24;
+
+          const toWorld = (lx, ly, lz = 0) => {
+            const [ax, ay, az] = rot3D(lx, ly, lz, rx, ry, rz);
+            return project(sh.x + ax, sh.y + floatY + ay, sh.z + az);
+          };
+
+          // Sheet outline (with 45° bottom-right cut)
+          const pts = [
+            toWorld(-hw, -hh),
+            toWorld(hw, -hh),
+            toWorld(hw, hh - fold),
+            toWorld(hw - fold, hh),
+            toWorld(-hw, hh)
+          ];
+
+          // Back sheet offset for stack depth
+          const backPts = [
+            toWorld(-hw + 6, -hh + 6, 12),
+            toWorld(hw + 6, -hh + 6, 12),
+            toWorld(hw + 6, hh + 6, 12),
+            toWorld(-hw + 6, hh + 6, 12)
+          ];
+
+          ctx.beginPath();
+          backPts.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+          ctx.closePath();
+          ctx.strokeStyle = rule;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.beginPath();
+          pts.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+          ctx.closePath();
+          ctx.fillStyle = paperSub;
+          ctx.fill();
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Corner fold triangle
+          const f1 = toWorld(hw, hh - fold);
+          const f2 = toWorld(hw - fold, hh - fold);
+          const f3 = toWorld(hw - fold, hh);
+          ctx.beginPath();
+          ctx.moveTo(f1.x, f1.y);
+          ctx.lineTo(f2.x, f2.y);
+          ctx.lineTo(f3.x, f3.y);
+          ctx.closePath();
+          ctx.fillStyle = paper;
+          ctx.fill();
+          ctx.strokeStyle = ink;
+          ctx.stroke();
+
+          // Vivid flat pigment index tab sticking out on right edge
+          const tabPts = [
+            toWorld(hw - 10, -hh + 22, -2),
+            toWorld(hw + 14, -hh + 22, -2),
+            toWorld(hw + 14, -hh + 36, -2),
+            toWorld(hw - 10, -hh + 36, -2)
+          ];
+          ctx.beginPath();
+          tabPts.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+          ctx.closePath();
+          ctx.fillStyle = sh.tab;
+          ctx.fill();
+
+          // Editorial text hairlines on sheet
+          for (let l = 0; l < 3; l++) {
+            const ly = -hh + 56 + l * 16;
+            const pA = toWorld(-hw + 16, ly, -1);
+            const pB = toWorld(hw - (l === 2 ? 42 : 20), ly, -1);
+            ctx.beginPath();
+            ctx.moveTo(pA.x, pA.y);
+            ctx.lineTo(pB.x, pB.y);
+            ctx.strokeStyle = rule;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        });
+
+        // 4. Tiny rotating 3D wireframe cubes with surgical accent vertex
+        const cubeEdges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+        GATE_CUBES.forEach((cb, idx) => {
+          const a = cb.a + time * 0.0005 * (idx % 2 === 0 ? 1 : -1);
+          const r = cb.s / 2;
+          const verts = [
+            [-r,-r,-r],[r,-r,-r],[r,r,-r],[-r,r,-r],
+            [-r,-r, r],[r,-r, r],[r,r, r],[-r,r, r]
+          ].map(([vx, vy, vz]) => {
+            const [rx, ry, rz] = rot3D(vx, vy, vz, a * 0.8, a, a * 0.4);
+            return project(cb.x + rx, cb.y + ry, cb.z + rz);
+          });
+
+          ctx.strokeStyle = muted;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          cubeEdges.forEach(([i, j]) => {
+            ctx.moveTo(verts[i].x, verts[i].y);
+            ctx.lineTo(verts[j].x, verts[j].y);
+          });
+          ctx.stroke();
+
+          ctx.fillStyle = cb.accent;
+          ctx.fillRect(verts[0].x - 2.5, verts[0].y - 2.5, 5, 5);
+        });
+
+        gate3dRaf = requestAnimationFrame(drawGate3D);
+      }
+
+      function startGate3D() {
+        if (gate3dRunning) return;
+        gate3dRunning = true;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          drawGate3D(0);
+          gate3dRunning = false;
+          return;
+        }
+        gate3dRaf = requestAnimationFrame(drawGate3D);
+      }
+
+      function stopGate3D() {
+        gate3dRunning = false;
+        cancelAnimationFrame(gate3dRaf);
+      }
+
+      function showGateScreen() {
+        gateScreen.classList.remove('hidden');
+        setAuthMessage(gateMsg, '');
+        applyPrefs();
+        startGate3D();
+      }
+
+      function hideGateScreen() {
+        gateScreen.classList.add('hidden');
+        stopGate3D();
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        if (!gate3dRunning) return;
+        gateMouseX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        gateMouseY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      }, { passive: true });
+
       // Split-Viewport Intro Controller (~2.0s total, skippable)
       const introTop = $('introTop');
       const introBottom = $('introBottom');
@@ -6480,7 +7118,7 @@
         }, fast ? 450 : 750);
       }
 
-      function runIntro() {
+      function runIntro(cloudMode = true) {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           introTop.classList.add('done');
           introBottom.classList.add('done');
@@ -6501,9 +7139,9 @@
         introBottom.classList.remove('done', 'exiting', 'locked', 'fast');
         introDigits.textContent = '00';
         introBarFill.style.width = '0%';
-        setIntroWord('ÍNDICE');
+        setIntroWord(cloudMode ? 'CONECTANDO' : 'ÍNDICE');
 
-        const duration = 1180;
+        const duration = 1280;
         const start = performance.now();
 
         function tick(now) {
@@ -6515,15 +7153,20 @@
           introDigits.textContent = pct < 100 ? pad2(pct) : '100';
           introBarFill.style.width = pct + '%';
 
-          if (pct >= 88) setIntroWord('LISTO');
-          else if (pct >= 44) setIntroWord('RETÍCULA');
+          if (cloudMode) {
+            if (pct >= 88) setIntroWord('LISTO');
+            else if (pct >= 34) setIntroWord('CARGANDO TUS NOTAS');
+          } else {
+            if (pct >= 88) setIntroWord('LISTO');
+            else if (pct >= 44) setIntroWord('RETÍCULA');
+          }
 
           if (t < 1) {
             introRaf = requestAnimationFrame(tick);
           } else {
             introTop.classList.add('locked');
             introBottom.classList.add('locked');
-            introLockTimer = setTimeout(() => finishIntro(false), 100);
+            introLockTimer = setTimeout(() => finishIntro(false), 110);
           }
         }
 
@@ -6547,7 +7190,6 @@
       applyPrefs();
       renderAll();
       initSupabaseAuth();
-      runIntro();
     })();
   </script>
 </body>
