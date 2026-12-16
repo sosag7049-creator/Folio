@@ -431,6 +431,92 @@
       border-color: #121212;
     }
 
+    /* First Sign-In Welcome Card */
+    .welcome-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .welcome-mark {
+      width: 48px;
+      height: 48px;
+    }
+
+    .welcome-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .welcome-title {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .welcome-user-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .welcome-copy {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    .welcome-prefs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .welcome-pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .welcome-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .auth-btn-orange {
+      background: var(--c-orange);
+      color: #121212;
+      border-color: #121212;
+    }
+
+    .auth-btn-orange:hover {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
     .tool-btn.auth-signed {
       background: var(--paper-sub);
     }
@@ -3353,6 +3439,62 @@
     </div>
   </div>
 
+  <!-- FIRST SIGN-IN WELCOME MODAL -->
+  <div class="modal-backdrop" id="welcomeModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-label="Bienvenida">
+      <div class="modal-head">
+        <span style="display:inline-flex;align-items:center;gap:8px;">
+          <span class="folio-mark folio-mark-sm" style="border-color:rgba(246,244,238,0.28);" aria-hidden="true"></span>
+          <span>BIENVENIDO / FOLIO</span>
+        </span>
+        <button class="modal-close" id="closeWelcomeBtn" aria-label="Cerrar">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
+            <path d="M3 3l10 10M13 3L3 13"/>
+          </svg>
+        </button>
+      </div>
+      <div class="auth-body">
+        <div class="welcome-hero">
+          <span class="folio-mark welcome-mark" aria-hidden="true"></span>
+          <div class="welcome-heading">
+            <div class="welcome-title">Bienvenido a FOLIO</div>
+            <div class="welcome-user-tag">
+              <span class="led cloud"></span>
+              <span id="welcomeUserLabel">ENTORNO PERSONAL</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="welcome-copy">
+          Gracias por unirte al entorno — un espacio limpio y preciso para capturar, ordenar y conectar tus ideas. Disfrútalo.
+        </p>
+
+        <div class="welcome-prefs">
+          <div class="welcome-pref-row">
+            <span>TEMA</span>
+            <div class="typo-switch" role="group" aria-label="Tema">
+              <button type="button" class="typo-btn" data-welcome-theme="paper">PAPEL</button>
+              <button type="button" class="typo-btn" data-welcome-theme="carbon">CARBÓN</button>
+            </div>
+          </div>
+          <div class="welcome-pref-row">
+            <span>FUENTE</span>
+            <div class="typo-switch" role="group" aria-label="Tipografía">
+              <button type="button" class="typo-btn" data-set-font="sans">SANS</button>
+              <button type="button" class="typo-btn" data-set-font="serif">SERIF</button>
+              <button type="button" class="typo-btn" data-set-font="mono">MONO</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="welcome-actions">
+          <button type="button" class="auth-btn auth-btn-orange" id="welcomeNewBtn">CREAR PRIMERA NOTA</button>
+          <button type="button" class="auth-btn auth-btn-secondary" id="welcomeContinueBtn" style="padding:0 14px;">CONTINUAR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- AUTH / CLOUD MODAL -->
   <div class="modal-backdrop" id="authModal" aria-hidden="true">
     <div class="modal" role="dialog" aria-label="Cuenta">
@@ -3503,48 +3645,7 @@
         CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
       }
 
-      const DEFAULT_NOTES = [
-        {
-          id: uid(),
-          title: 'Principios de reducción',
-          category: 'idea',
-          tags: ['diseño', 'interfaz'],
-          pinned: true,
-          body: 'Menos, pero con mejor ejecución.\n\n- [x] Eliminar ornamento redundante\n- [x] Definir retícula de 1px\n- [ ] Calibrar contraste en [[Referencia cromática]]\n\n> La claridad es una forma de precisión industrial.',
-          createdAt: Date.now() - 1000 * 60 * 180,
-          updatedAt: Date.now() - 1000 * 60 * 24
-        },
-        {
-          id: uid(),
-          title: 'Arquitectura local',
-          category: 'sistema',
-          tags: ['datos', 'local'],
-          pinned: false,
-          body: '## Persistencia\n\nCada pulsación se sincroniza localmente o en la nube con tu cuenta.\n\n- Exportación individual en `.md`\n- Canales personalizados con color propio\n- Paleta rápida con `Ctrl+K`',
-          createdAt: Date.now() - 1000 * 60 * 320,
-          updatedAt: Date.now() - 1000 * 60 * 95
-        },
-        {
-          id: uid(),
-          title: 'Secuencia de lanzamiento',
-          category: 'tarea',
-          tags: ['sprint'],
-          pinned: false,
-          body: '- [x] Auditar [[Referencia cromática]]\n- [ ] Validar lectura en modo `SPLIT`\n- [ ] Imprimir ficha editorial en PDF\n\n---\nAlterna `VISTA` o `SPLIT` para marcar casillas directamente.',
-          createdAt: Date.now() - 1000 * 60 * 640,
-          updatedAt: Date.now() - 1000 * 60 * 210
-        },
-        {
-          id: uid(),
-          title: 'Referencia cromática',
-          category: 'cita',
-          tags: ['color'],
-          pinned: false,
-          body: 'El color saturado no decora: señala función, estado y jerarquía.\n\n1. Naranja Internacional `#FF4D00`\n2. Azul Klein `#0038FF`\n3. Verde Ácido `#B8FF00`\n4. Rosa Fuerte `#FF1E8E`\n5. Amarillo Cadmio `#FFD600`',
-          createdAt: Date.now() - 1000 * 60 * 1200,
-          updatedAt: Date.now() - 1000 * 60 * 500
-        }
-      ];
+      const DEFAULT_NOTES = [];
 
       // State
       let notes = loadNotes();
@@ -3604,6 +3705,12 @@
       const authBtnLabel = $('authBtnLabel');
       const authModal = $('authModal');
       const closeAuthBtn = $('closeAuthBtn');
+      const welcomeModal = $('welcomeModal');
+      const closeWelcomeBtn = $('closeWelcomeBtn');
+      const welcomeUserLabel = $('welcomeUserLabel');
+      const welcomeNewBtn = $('welcomeNewBtn');
+      const welcomeContinueBtn = $('welcomeContinueBtn');
+      let pendingWelcomeUser = null;
       const authSignedOut = $('authSignedOut');
       const authSignedIn = $('authSignedIn');
       const googleLoginBtn = $('googleLoginBtn');
@@ -4307,7 +4414,7 @@
             renderAll();
           } else if (seedIfEmpty) {
             const rawLocal = localStorage.getItem(STORAGE_KEY);
-            let initial = DEFAULT_NOTES.map(n => ({ ...n, id: uid() }));
+            let initial = [];
             if (rawLocal) {
               try {
                 const parsed = JSON.parse(rawLocal);
@@ -4316,9 +4423,11 @@
             }
             notes = initial;
             activeId = notes[0]?.id || null;
-            const rows = notes.map(noteToRow);
-            const { error: seedErr } = await sb.from('notes').upsert(rows, { onConflict: 'user_id,id' });
-            if (seedErr) throw seedErr;
+            if (notes.length > 0) {
+              const rows = notes.map(noteToRow);
+              const { error: seedErr } = await sb.from('notes').upsert(rows, { onConflict: 'user_id,id' });
+              if (seedErr) throw seedErr;
+            }
             localStorage.setItem(getCacheKey(), JSON.stringify(notes));
             renderAll();
           } else {
@@ -4394,6 +4503,44 @@
         authModal.setAttribute('aria-hidden', 'true');
       }
 
+      function syncWelcomeThemeButtons() {
+        const current = prefs.theme === 'carbon' ? 'carbon' : 'paper';
+        document.querySelectorAll('[data-welcome-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.welcomeTheme === current);
+        });
+      }
+
+      function openWelcomeModal(user) {
+        const display = user?.user_metadata?.full_name
+          || user?.user_metadata?.name
+          || (user?.email ? user.email.split('@')[0] : 'ENTORNO PERSONAL');
+        welcomeUserLabel.textContent = String(display).slice(0, 28);
+        syncWelcomeThemeButtons();
+        applyPrefs();
+        welcomeModal.classList.add('open');
+        welcomeModal.setAttribute('aria-hidden', 'false');
+        if (user?.id) {
+          try { localStorage.setItem(`folio_welcomed_${user.id}`, '1'); } catch {}
+        }
+      }
+
+      function closeWelcomeModal() {
+        welcomeModal.classList.remove('open');
+        welcomeModal.setAttribute('aria-hidden', 'true');
+      }
+
+      function maybeShowFirstLoginWelcome(user) {
+        if (!user?.id) return;
+        let seen = false;
+        try { seen = localStorage.getItem(`folio_welcomed_${user.id}`) === '1'; } catch {}
+        if (seen) return;
+        if (introActive) {
+          pendingWelcomeUser = user;
+        } else {
+          openWelcomeModal(user);
+        }
+      }
+
       async function handleSessionChange(user) {
         const prevId = currentUser?.id || null;
         const nextId = user?.id || null;
@@ -4410,6 +4557,7 @@
             }
           } catch {}
           await pullCloudNotes(true);
+          maybeShowFirstLoginWelcome(user);
         } else if (!nextId && prevId) {
           clearTimeout(cloudSyncTimer);
           dirtyNoteIds.clear();
@@ -4729,10 +4877,11 @@
         indexCounter.textContent = `${pad2(filtered.length)}/${pad2(notes.length)}`;
 
         if (filtered.length === 0) {
+          const isFiltered = Boolean(searchQuery || activeCategory || activeTag || scope === 'pinned');
           noteList.innerHTML = `
             <div class="empty-list">
-              <span>SIN RESULTADOS</span>
-              ${(searchQuery || activeCategory || activeTag || scope === 'pinned')
+              <span>${isFiltered ? 'SIN RESULTADOS' : 'SIN NOTAS'}</span>
+              ${isFiltered
                 ? '<button class="tag-chip" id="resetFiltersBtn">LIMPIAR</button>'
                 : ''}
             </div>
@@ -5584,6 +5733,7 @@
         document.documentElement.setAttribute('data-theme', isCarbon ? 'carbon' : 'paper');
         themeBtn.classList.toggle('active', isCarbon);
         themeLabel.textContent = isCarbon ? 'PAPEL' : 'CARBÓN';
+        syncWelcomeThemeButtons();
 
         const font = prefs.font || 'sans';
         const size = prefs.size || 'md';
@@ -5650,6 +5800,23 @@
       authBtn.addEventListener('click', openAuthModal);
       closeAuthBtn.addEventListener('click', closeAuthModal);
       authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
+
+      // First sign-in welcome modal events
+      closeWelcomeBtn.addEventListener('click', closeWelcomeModal);
+      welcomeContinueBtn.addEventListener('click', closeWelcomeModal);
+      welcomeModal.addEventListener('click', (e) => { if (e.target === welcomeModal) closeWelcomeModal(); });
+      welcomeNewBtn.addEventListener('click', () => {
+        closeWelcomeModal();
+        createNote();
+      });
+      document.querySelectorAll('[data-welcome-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetTheme = btn.dataset.welcomeTheme;
+          if ((prefs.theme === 'carbon' ? 'carbon' : 'paper') !== targetTheme) {
+            toggleTheme();
+          }
+        });
+      });
 
       googleLoginBtn.addEventListener('click', async () => {
         if (!sb) {
@@ -6207,6 +6374,10 @@
             closeCatModal();
             return;
           }
+          if (welcomeModal.classList.contains('open')) {
+            closeWelcomeModal();
+            return;
+          }
           if (document.activeElement === searchInput && searchQuery) {
             searchQuery = '';
             searchInput.value = '';
@@ -6301,6 +6472,11 @@
         introCleanupTimer = setTimeout(() => {
           introTop.classList.add('done');
           introBottom.classList.add('done');
+          if (pendingWelcomeUser) {
+            const u = pendingWelcomeUser;
+            pendingWelcomeUser = null;
+            openWelcomeModal(u);
+          }
         }, fast ? 450 : 750);
       }
 
@@ -6308,6 +6484,11 @@
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           introTop.classList.add('done');
           introBottom.classList.add('done');
+          if (pendingWelcomeUser) {
+            const u = pendingWelcomeUser;
+            pendingWelcomeUser = null;
+            openWelcomeModal(u);
+          }
           return;
         }
 
