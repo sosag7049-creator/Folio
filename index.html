@@ -3252,6 +3252,23 @@
       gap: 16px;
     }
 
+    .gate-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      font-family: var(--font-sans);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1;
+    }
+
+    .gate-mark {
+      width: 56px;
+      height: 56px;
+    }
+
     .gate-title {
       font-family: var(--font-sans);
       font-size: clamp(34px, 3.7vw, 56px);
@@ -3287,6 +3304,11 @@
       font-size: clamp(13px, min(1.25vw, 2.15vh), 19px);
       width: 25em;
       line-height: 1.5;
+    }
+
+    /* Klein blue is too dark to follow on the carbon theme */
+    [data-theme="carbon"] .gate-demo {
+      --c-klein: #5C7CFF;
     }
 
     .demo-sheet {
@@ -3578,6 +3600,17 @@
         margin-bottom: 6px;
       }
 
+      .gate-brand {
+        gap: 10px;
+        margin-bottom: 4px;
+        font-size: 20px;
+      }
+
+      .gate-mark {
+        width: 40px;
+        height: 40px;
+      }
+
       .gate-stage {
         padding: 26px 18px 40px;
       }
@@ -3595,6 +3628,13 @@
       }
 
       .gate-footer span + span {
+        display: none;
+      }
+    }
+
+    /* Phones held sideways: keep the sign-in button on screen */
+    @media (max-height: 480px) {
+      .gate-brand {
         display: none;
       }
     }
@@ -3635,6 +3675,7 @@
 
     <div class="gate-main">
       <div class="gate-panel">
+        <div class="gate-brand"><span class="folio-mark gate-mark" aria-hidden="true"></span><span>FOLIO</span></div>
         <h1 class="gate-title">Tus ideas, en orden y conectadas.</h1>
         <p class="gate-lead">Un bloc de notas para escribir, organizar y enlazar lo que piensas.</p>
         <button type="button" class="gate-google-btn" id="gateGoogleBtn">
