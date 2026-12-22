@@ -3948,9 +3948,14 @@
 
       // Cloud sync state
       let currentUser = null;
+      const CLOUD_RETRY_MS = 15000;
       const dirtyNoteIds = new Set();
+      const deletedNoteIds = new Set();
       let cloudSyncTimer = null;
       let isPullingCloud = false;
+      let flushPromise = null;
+      // True when the cloud may hold newer edits than our unsent ones: merge before pushing
+      let needsReconcile = false;
 
       // Wiki autocomplete state
       let wikiState = null; // { start, query, matches, index }
@@ -4577,6 +4582,40 @@
         return currentUser ? `n01_swiss_cloud_${currentUser.id}` : STORAGE_KEY;
       }
 
+      function getPendingKey() {
+        return `folio_pending_${currentUser.id}`;
+      }
+
+      // Unsent changes survive reloads and sign-outs
+      function savePendingSync() {
+        if (!currentUser) return;
+        try {
+          if (dirtyNoteIds.size || deletedNoteIds.size) {
+            localStorage.setItem(getPendingKey(), JSON.stringify({
+              dirty: [...dirtyNoteIds],
+              deleted: [...deletedNoteIds]
+            }));
+          } else {
+            localStorage.removeItem(getPendingKey());
+          }
+        } catch {}
+      }
+
+      function loadPendingSync() {
+        dirtyNoteIds.clear();
+        deletedNoteIds.clear();
+        try {
+          const saved = JSON.parse(localStorage.getItem(getPendingKey()) || '{}');
+          (saved.dirty || []).forEach(id => dirtyNoteIds.add(id));
+          (saved.deleted || []).forEach(id => deletedNoteIds.add(id));
+        } catch {}
+        needsReconcile = hasPendingSync();
+      }
+
+      function hasPendingSync() {
+        return dirtyNoteIds.size > 0 || deletedNoteIds.size > 0;
+      }
+
       function saveNotes(changedNote = null) {
         try {
           localStorage.setItem(getCacheKey(), JSON.stringify(notes));
@@ -4587,6 +4626,7 @@
               const active = getActiveNote();
               if (active) dirtyNoteIds.add(active.id);
             }
+            savePendingSync();
             scheduleCloudFlush();
           } else {
             flashSaved();
@@ -4628,46 +4668,130 @@
         saveLed.classList.add('syncing');
         statusState.textContent = 'SINCRONIZANDO';
         clearTimeout(cloudSyncTimer);
-        cloudSyncTimer = setTimeout(flushDirtyToCloud, 450);
+        cloudSyncTimer = setTimeout(syncPending, 450);
       }
 
+      function scheduleCloudRetry() {
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(syncPending, CLOUD_RETRY_MS);
+      }
+
+      async function syncPending() {
+        if (!currentUser || !sb || !hasPendingSync() || isPullingCloud) return;
+        if (needsReconcile) {
+          await pullCloudNotes(false, true);
+        } else {
+          await flushDirtyToCloud();
+        }
+      }
+
+      // Only one flush at a time; returns true when nothing is left unsent
       async function flushDirtyToCloud() {
-        if (!currentUser || !sb || dirtyNoteIds.size === 0) return;
-        const ids = [...dirtyNoteIds];
-        dirtyNoteIds.clear();
-        const rows = ids
+        while (flushPromise) await flushPromise;
+        if (!currentUser || !sb) return false;
+        if (!hasPendingSync()) return true;
+        flushPromise = pushPendingChanges();
+        try {
+          return await flushPromise;
+        } finally {
+          flushPromise = null;
+        }
+      }
+
+      async function pushPendingChanges() {
+        const userId = currentUser.id;
+        const sameUser = () => currentUser?.id === userId;
+        const removedIds = [...deletedNoteIds];
+        const sent = [...dirtyNoteIds]
           .map(id => notes.find(n => n.id === id))
           .filter(Boolean)
-          .map(noteToRow);
-        if (!rows.length) return;
+          .map(n => ({ id: n.id, updatedAt: n.updatedAt, row: noteToRow(n) }));
         try {
-          const { error } = await sb.from('notes').upsert(rows, { onConflict: 'user_id,id' });
-          if (error) throw error;
+          if (removedIds.length) {
+            const { error } = await sb.from('notes').delete().eq('user_id', userId).in('id', removedIds);
+            if (error) throw error;
+            if (!sameUser()) return false;
+            removedIds.forEach(id => deletedNoteIds.delete(id));
+          }
+          if (sent.length) {
+            const { error } = await sb.from('notes').upsert(sent.map(x => x.row), { onConflict: 'user_id,id' });
+            if (error) throw error;
+            if (!sameUser()) return false;
+            sent.forEach(({ id, updatedAt }) => {
+              // Keep it pending if it was edited again while uploading
+              const current = notes.find(n => n.id === id);
+              if (!current || current.updatedAt === updatedAt) dirtyNoteIds.delete(id);
+            });
+          }
+          // Ids whose note no longer exists have nothing to upload
+          [...dirtyNoteIds].forEach(id => {
+            if (!notes.some(n => n.id === id)) dirtyNoteIds.delete(id);
+          });
+          savePendingSync();
+          if (authCloudCount) authCloudCount.textContent = `${pad2(notes.length)} NOTAS`;
+          if (hasPendingSync()) {
+            scheduleCloudFlush();
+            return false;
+          }
           saveLed.classList.remove('syncing');
           flashSaved();
-          if (authCloudCount) authCloudCount.textContent = `${pad2(notes.length)} NOTAS`;
+          return true;
         } catch {
-          ids.forEach(id => dirtyNoteIds.add(id));
+          if (!sameUser()) return false;
+          savePendingSync();
+          needsReconcile = true;
           saveLed.classList.remove('syncing');
           statusState.textContent = 'SIN CONEXIÓN';
+          scheduleCloudRetry();
+          return false;
         }
       }
 
-      async function deleteFromCloud(id) {
+      function deleteFromCloud(id) {
         if (!currentUser || !sb) return;
         dirtyNoteIds.delete(id);
-        try {
-          const { error } = await sb.from('notes').delete().eq('id', id).eq('user_id', currentUser.id);
-          if (error) throw error;
-          if (authCloudCount) authCloudCount.textContent = `${pad2(notes.length)} NOTAS`;
-        } catch {
-          statusState.textContent = 'ERROR NUBE';
-        }
+        deletedNoteIds.add(id);
+        savePendingSync();
+        scheduleCloudFlush();
       }
 
-      async function pullCloudNotes(seedIfEmpty = false) {
-        if (!currentUser || !sb || isPullingCloud) return;
+      // Merge the cloud copy with changes that have not been uploaded yet
+      function mergeCloudNotes(remoteNotes) {
+        const localById = new Map(notes.map(n => [n.id, n]));
+        const remoteIds = new Set(remoteNotes.map(n => n.id));
+        const merged = notes.filter(n => dirtyNoteIds.has(n.id) && !remoteIds.has(n.id));
+
+        remoteNotes.forEach(remote => {
+          if (deletedNoteIds.has(remote.id)) return;
+          const local = localById.get(remote.id);
+          if (local && local.updatedAt > remote.updatedAt) {
+            dirtyNoteIds.add(local.id);
+            merged.push(local);
+            return;
+          }
+          if (local && dirtyNoteIds.has(local.id)) {
+            dirtyNoteIds.delete(local.id);
+            if (local.title !== remote.title || local.body !== remote.body) {
+              // Edited on another device after our unsent edit: keep both versions
+              const copy = { ...local, id: uid(), title: `${local.title || 'SIN TÍTULO'} (COPIA LOCAL)`, pinned: false };
+              dirtyNoteIds.add(copy.id);
+              merged.push(copy);
+            }
+          }
+          merged.push(remote);
+        });
+
+        savePendingSync();
+        return merged;
+      }
+
+      async function pullCloudNotes(seedIfEmpty = false, quiet = false) {
+        if (!currentUser || !sb || isPullingCloud) return false;
         isPullingCloud = true;
+        const userId = currentUser.id;
+        let ok = false;
+        // Never read the cloud halfway through an upload
+        while (flushPromise) await flushPromise;
         saveLed.classList.add('syncing');
         statusState.textContent = 'SINCRONIZANDO';
         try {
@@ -4675,6 +4799,7 @@
             .from('user_categories')
             .select('*')
             .order('created_at', { ascending: true });
+          if (currentUser?.id !== userId) return false;
           if (Array.isArray(catRows)) {
             customCategories = catRows.map(c => ({
               id: c.id,
@@ -4694,15 +4819,18 @@
             .select('*')
             .order('updated_at', { ascending: false });
           if (error) throw error;
+          if (currentUser?.id !== userId) return false;
 
-          if (data && data.length > 0) {
-            notes = data.map(rowToNote);
+          const hadPending = hasPendingSync();
+          const merged = mergeCloudNotes((data || []).map(rowToNote));
+          if (merged.length > 0) {
+            notes = merged;
             if (!notes.some(n => n.id === activeId)) {
               activeId = notes[0].id;
             }
             localStorage.setItem(getCacheKey(), JSON.stringify(notes));
             renderAll();
-          } else if (seedIfEmpty) {
+          } else if (seedIfEmpty && !hadPending) {
             const rawLocal = localStorage.getItem(STORAGE_KEY);
             let initial = [];
             if (rawLocal) {
@@ -4729,14 +4857,24 @@
 
           if (authCloudCount) authCloudCount.textContent = `${pad2(notes.length)} NOTAS`;
           saveLed.classList.remove('syncing');
-          flashSaved();
+          needsReconcile = false;
+          ok = true;
+          if (!hasPendingSync()) flashSaved();
         } catch {
+          if (currentUser?.id !== userId) return false;
           saveLed.classList.remove('syncing');
-          statusState.textContent = 'ERROR NUBE';
-          showToast('ERROR AL SINCRONIZAR');
+          if (hasPendingSync()) {
+            needsReconcile = true;
+            statusState.textContent = 'SIN CONEXIÓN';
+            scheduleCloudRetry();
+          } else {
+            statusState.textContent = 'ERROR NUBE';
+          }
+          if (!quiet) showToast('ERROR AL SINCRONIZAR');
         } finally {
           isPullingCloud = false;
         }
+        return ok && await flushDirtyToCloud();
       }
 
       function updateAuthUI() {
@@ -4838,6 +4976,8 @@
         updateAuthUI();
 
         if (nextId && nextId !== prevId) {
+          clearTimeout(cloudSyncTimer);
+          loadPendingSync();
           hideGateScreen();
           if (!hasPlayedSessionIntro) {
             hasPlayedSessionIntro = true;
@@ -4857,6 +4997,7 @@
           hasPlayedSessionIntro = false;
           clearTimeout(cloudSyncTimer);
           dirtyNoteIds.clear();
+          deletedNoteIds.clear();
           notes = [];
           activeId = null;
           renderAll();
@@ -4915,9 +5056,13 @@
         });
 
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && currentUser && dirtyNoteIds.size === 0) {
-            pullCloudNotes(false);
+          if (document.visibilityState === 'visible' && currentUser) {
+            pullCloudNotes(false, hasPendingSync());
           }
+        });
+
+        window.addEventListener('online', () => {
+          if (currentUser) pullCloudNotes(false, true);
         });
       }
 
@@ -5334,7 +5479,7 @@
 
       function autoResizeBody() {
         titleInput.style.height = 'auto';
-        titleInput.style.height = titleInput.scrollHeight + 'px';
+        if (titleInput.scrollHeight) titleInput.style.height = titleInput.scrollHeight + 'px';
         bodyInput.style.height = 'auto';
         bodyInput.style.height = Math.max(260, bodyInput.scrollHeight) + 'px';
       }
@@ -5733,8 +5878,9 @@
         activeId = note.id;
         if (viewMode === 'preview') viewMode = 'edit';
         saveNotes();
-        renderAll();
+        // Show the editor before rendering: hidden textareas measure 0px tall on mobile
         app.classList.add('mobile-editor');
+        renderAll();
         if (initialTitle) {
           bodyInput.focus();
         } else {
@@ -5745,8 +5891,9 @@
       function selectNote(id) {
         activeId = id;
         closeWikiSuggest();
-        renderAll();
+        // Show the editor before rendering: hidden textareas measure 0px tall on mobile
         app.classList.add('mobile-editor');
+        renderAll();
       }
 
       function setViewMode(mode) {
@@ -5826,6 +5973,7 @@
           notes.splice(Math.min(lastDeleted.index, notes.length), 0, restored);
           activeId = restored.id;
           lastDeleted = null;
+          deletedNoteIds.delete(restored.id);
           saveNotes(restored);
           renderAll();
         });
@@ -6231,9 +6379,8 @@
       });
 
       syncNowBtn.addEventListener('click', async () => {
-        await flushDirtyToCloud();
-        await pullCloudNotes(false);
-        setAuthMessage(authSignedMsg, 'NUBE SINCRONIZADA', 'ok');
+        const synced = await pullCloudNotes(false);
+        setAuthMessage(authSignedMsg, synced ? 'NUBE SINCRONIZADA' : 'SIN SINCRONIZAR · SE REINTENTARÁ', synced ? 'ok' : 'err');
       });
 
       importLocalToCloudBtn.addEventListener('click', async () => {
