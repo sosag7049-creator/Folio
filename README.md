@@ -22,3 +22,7 @@ Abre `index.html` directamente en cualquier navegador o sírvelo con cualquier s
 ```bash
 npx serve .
 ```
+
+## Publicación
+
+Cada cambio de `index.html` en `main` se publica solo en Cloudflare Pages (`.github/workflows/publicar.yml`). Necesita dos secretos en GitHub Actions: `CLOUDFLARE_API_TOKEN` (permiso *Cloudflare Pages: Edit*) y `CLOUDFLARE_ACCOUNT_ID`.
