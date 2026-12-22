@@ -231,12 +231,6 @@
       height: 30px;
     }
 
-    .folio-mark-intro {
-      width: 56px;
-      height: 56px;
-      margin-bottom: 18px;
-    }
-
     .folio-mark-empty {
       width: 64px;
       height: 64px;
@@ -2772,17 +2766,6 @@
         justify-content: space-between;
       }
 
-      /* Mobile Intro Scaling */
-      .folio-mark-intro {
-        width: 48px;
-        height: 48px;
-        margin-bottom: 14px;
-      }
-
-      .intro-counter {
-        font-size: clamp(3.8rem, 20vw, 6.5rem);
-      }
-
       /* Mobile Image Layouts & Controls */
       .note-fig.layout-center {
         width: 92%;
@@ -2949,6 +2932,7 @@
       justify-content: flex-end;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--rule);
+      z-index: 10000; /* sheets fly in over the bottom half */
     }
 
     .intro-bottom {
@@ -2981,31 +2965,76 @@
       font-weight: 600;
     }
 
-    .intro-counter {
+    /* Login sheets gathering into one pad */
+    .intro-stack {
+      position: relative;
+      width: 96px;
+      height: 120px;
+      margin-bottom: 34px;
+    }
+
+    .intro-sheet {
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+      transform: translate(var(--to-x), var(--to-y));
+      animation: introGather 760ms cubic-bezier(0.22, 0.8, 0.2, 1) var(--delay) backwards;
+    }
+
+    /* Paper face inside the 1px ink outline, with text hairlines */
+    .intro-sheet::before {
+      content: '';
+      position: absolute;
+      inset: 1px;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 19.6px), calc(100% - 19.6px) 100%, 0 100%);
+      background:
+        linear-gradient(var(--rule), var(--rule)) 14px 46px / 60% 1px no-repeat,
+        linear-gradient(var(--rule), var(--rule)) 14px 58px / 60% 1px no-repeat,
+        linear-gradient(var(--rule), var(--rule)) 14px 70px / 38% 1px no-repeat,
+        var(--paper-sub);
+    }
+
+    /* Index tab */
+    .intro-sheet::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: var(--tab-y);
+      width: 20px;
+      height: 11px;
+      background: var(--tab);
+    }
+
+    .intro-sheet:nth-child(1) { --tab: var(--c-yellow); --tab-y: 62px; --delay: 0ms;   --to-x: 9px;  --to-y: 9px;  --from: translate(30vw, -16vh) rotate(-16deg) scale(1.1); }
+    .intro-sheet:nth-child(2) { --tab: var(--c-acid);   --tab-y: 46px; --delay: 60ms;  --to-x: 6px;  --to-y: 6px;  --from: translate(-27vw, 42vh) rotate(14deg) scale(1.1); }
+    .intro-sheet:nth-child(3) { --tab: var(--c-klein);  --tab-y: 30px; --delay: 120ms; --to-x: 3px;  --to-y: 3px;  --from: translate(31vw, 32vh) rotate(10deg) scale(1.35); }
+    .intro-sheet:nth-child(4) { --tab: var(--c-orange); --tab-y: 14px; --delay: 180ms; --to-x: 0px;  --to-y: 0px;  --from: translate(-31vw, -6vh) rotate(-9deg) scale(1.35); }
+
+    .intro-word {
       font-family: var(--font-sans);
       font-weight: 700;
       font-size: clamp(4.5rem, 15vw, 9.5rem);
       line-height: 0.9;
-      letter-spacing: -0.05em;
-      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
       color: var(--ink);
-      display: inline-flex;
-      align-items: flex-start;
+      display: flex;
+      overflow: hidden;
     }
 
-    .intro-pct {
-      font-family: var(--font-mono);
-      font-size: 0.24em;
-      font-weight: 500;
-      color: var(--ink-muted);
-      margin-left: 5px;
-      margin-top: 0.16em;
-      letter-spacing: 0;
-      transition: color 120ms linear;
+    .intro-word span {
+      animation: introLetterIn 420ms cubic-bezier(0.2, 0, 0, 1) backwards;
     }
 
-    .intro-curtain.locked .intro-pct {
-      color: var(--c-orange);
+    .intro-word span:nth-child(1) { animation-delay: 420ms; }
+    .intro-word span:nth-child(2) { animation-delay: 465ms; }
+    .intro-word span:nth-child(3) { animation-delay: 510ms; }
+    .intro-word span:nth-child(4) { animation-delay: 555ms; }
+    .intro-word span:nth-child(5) { animation-delay: 600ms; }
+
+    /* Returning visits: only the curtain */
+    .intro-curtain.short > :not(.intro-status-wrap) {
+      display: none;
     }
 
     .intro-bar-track {
@@ -3021,7 +3050,7 @@
       width: 0%;
       background-color: var(--ink);
       will-change: width;
-      transition: background-color 110ms linear;
+      transition: width 420ms cubic-bezier(0.2, 0, 0, 1), background-color 110ms linear;
     }
 
     .intro-curtain.locked .intro-bar-fill {
@@ -3043,6 +3072,7 @@
       font-weight: 500;
       letter-spacing: 0.24em;
       text-transform: uppercase;
+      white-space: nowrap;
       color: var(--ink);
       animation: introWordIn 220ms cubic-bezier(0.2, 0, 0, 1) forwards;
     }
@@ -3056,28 +3086,65 @@
       color: var(--ink-faint);
     }
 
+    .intro-skip-touch {
+      display: none;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .intro-skip-key { display: none; }
+      .intro-skip-touch { display: inline; }
+    }
+
+    @media (max-width: 820px) {
+      /* Mobile Intro Scaling */
+      .intro-stack {
+        width: 76px;
+        height: 96px;
+        margin-bottom: 26px;
+      }
+
+      .intro-word {
+        font-size: clamp(3.8rem, 20vw, 6.5rem);
+      }
+
+      .intro-status {
+        letter-spacing: 0.03em;
+      }
+    }
+
     .intro-curtain.exiting {
       pointer-events: none;
     }
 
     .intro-top.exiting {
-      animation: introSplitUp 720ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+      animation: introSplitUp 550ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
     }
 
     .intro-bottom.exiting {
-      animation: introSplitDown 720ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+      animation: introSplitDown 550ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
     }
 
     .intro-top.exiting.fast {
-      animation-duration: 420ms;
+      animation-duration: 400ms;
     }
 
     .intro-bottom.exiting.fast {
-      animation-duration: 420ms;
+      animation-duration: 400ms;
     }
 
     .intro-curtain.done {
       display: none;
+    }
+
+    @keyframes introGather {
+      from { transform: var(--from); opacity: 0; }
+      25%  { opacity: 1; }
+      to   { transform: translate(var(--to-x), var(--to-y)); opacity: 1; }
+    }
+
+    @keyframes introLetterIn {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
     }
 
     @keyframes introBarIn {
@@ -3403,10 +3470,13 @@
       <span class="intro-corners-id"><span class="led" style="background:var(--c-orange);"></span>FOLIO</span>
       <span>BLOC</span>
     </div>
-    <span class="folio-mark folio-mark-intro"></span>
-    <div class="intro-counter">
-      <span id="introDigits">00</span><span class="intro-pct">%</span>
+    <div class="intro-stack">
+      <span class="intro-sheet"></span>
+      <span class="intro-sheet"></span>
+      <span class="intro-sheet"></span>
+      <span class="intro-sheet"></span>
     </div>
+    <div class="intro-word"><span>F</span><span>O</span><span>L</span><span>I</span><span>O</span></div>
   </div>
   <div class="intro-curtain intro-bottom done" id="introBottom" aria-hidden="true">
     <div class="intro-bar-track">
@@ -3415,7 +3485,7 @@
     <div class="intro-status-wrap">
       <span class="intro-status" id="introStatus">CONECTANDO</span>
     </div>
-    <span class="intro-skip">ESC</span>
+    <span class="intro-skip"><span class="intro-skip-key">ESC</span><span class="intro-skip-touch">TOCA PARA SALTAR</span></span>
   </div>
   <div class="app" id="app">
     <!-- TOP RAIL -->
@@ -4001,6 +4071,7 @@
       const gateMsg = $('gateMsg');
       let pendingWelcomeUser = null;
       let hasPlayedSessionIntro = false;
+      let cloudReachable = false;
       const authSignedOut = $('authSignedOut');
       const authSignedIn = $('authSignedIn');
       const googleLoginBtn = $('googleLoginBtn');
@@ -4693,6 +4764,7 @@
             .from('notes')
             .select('*')
             .order('updated_at', { ascending: false });
+          cloudReachable = !error;
           if (error) throw error;
 
           if (data && data.length > 0) {
@@ -4841,7 +4913,7 @@
           hideGateScreen();
           if (!hasPlayedSessionIntro) {
             hasPlayedSessionIntro = true;
-            runIntro(true);
+            runIntro();
           }
           try {
             const cached = JSON.parse(localStorage.getItem(getCacheKey()) || 'null');
@@ -4851,7 +4923,10 @@
               renderAll();
             }
           } catch {}
+          introSessionReady();
+          cloudReachable = false;
           await pullCloudNotes(true);
+          introCloudSettled();
           maybeShowFirstLoginWelcome(user);
         } else if (!nextId) {
           hasPlayedSessionIntro = false;
@@ -4890,7 +4965,7 @@
         if (hasLikelyAuthCallbackOrToken()) {
           hideGateScreen();
           hasPlayedSessionIntro = true;
-          runIntro(true);
+          runIntro();
         } else {
           showGateScreen();
         }
@@ -4900,9 +4975,6 @@
             handleSessionChange(data.session.user);
           } else {
             hasPlayedSessionIntro = false;
-            introActive = false;
-            introTop.classList.add('done');
-            introBottom.classList.add('done');
             updateAuthUI();
             showGateScreen();
           }
@@ -5643,7 +5715,7 @@
           { group: 'ACCIÓN', label: 'Adjuntar imagen', meta: 'IMG', run: () => imgFileInput.click() },
           { group: 'ACCIÓN', label: 'Crear canal personalizado', meta: 'CANAL', run: () => openCatModal() },
           { group: 'ACCIÓN', label: currentUser ? 'Cuenta / Nube (conectada)' : 'Entrar con Google o Correo', meta: 'NUBE', run: () => openAuthModal() },
-          { group: 'ACCIÓN', label: 'Repetir intro', meta: 'INTRO', run: () => runIntro() },
+          { group: 'ACCIÓN', label: 'Repetir intro', meta: 'INTRO', run: replayIntro },
           { group: 'ACCIÓN', label: 'Tipografía: Sans (Space Grotesk)', meta: 'SANS', run: () => setFont('sans') },
           { group: 'ACCIÓN', label: 'Tipografía: Serif (Newsreader)', meta: 'SERIF', run: () => setFont('serif') },
           { group: 'ACCIÓN', label: 'Tipografía: Mono (IBM Plex)', meta: 'MONO', run: () => setFont('mono') },
@@ -7054,6 +7126,7 @@
       }
 
       function showGateScreen() {
+        cancelIntro();
         gateScreen.classList.remove('hidden');
         setAuthMessage(gateMsg, '');
         applyPrefs();
@@ -7071,18 +7144,38 @@
         gateMouseY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
       }, { passive: true });
 
-      // Split-Viewport Intro Controller (~2.0s total, skippable)
+      // Split-Viewport Intro Controller (skippable)
+      // First visit: sheets gather into a pad, then the curtain opens (~1.8s).
+      // Later visits: the curtain opens as soon as the cached notes are on screen (~0.4s).
+      const INTRO_SEEN_KEY = 'folio_intro_seen';
+      const INTRO_MIN_MS = 1250;
+      const INTRO_MAX_MS = 1600;
+      const INTRO_READ_MS = 300;
+      const INTRO_SHORT_MAX_MS = 2500;
       const introTop = $('introTop');
       const introBottom = $('introBottom');
-      const introDigits = $('introDigits');
       const introBarFill = $('introBarFill');
       const introStatus = $('introStatus');
-      let introRaf = null;
-      let introLockTimer = null;
-      let introCleanupTimer = null;
+      let introTimers = [];
       let introActive = false;
+      let introShort = false;
+      let introStart = 0;
 
-      function setIntroWord(word) {
+      function introLater(fn, ms) {
+        introTimers.push(setTimeout(fn, ms));
+      }
+
+      function clearIntroTimers() {
+        introTimers.forEach(clearTimeout);
+        introTimers = [];
+      }
+
+      function setIntroClass(name, on) {
+        introTop.classList.toggle(name, on);
+        introBottom.classList.toggle(name, on);
+      }
+
+      function setIntroStatus(word) {
         if (introStatus.textContent === word) return;
         introStatus.textContent = word;
         introStatus.style.animation = 'none';
@@ -7090,93 +7183,107 @@
         introStatus.style.animation = '';
       }
 
+      function showPendingWelcome() {
+        if (!pendingWelcomeUser) return;
+        const u = pendingWelcomeUser;
+        pendingWelcomeUser = null;
+        openWelcomeModal(u);
+      }
+
       function finishIntro(fast = false) {
         if (!introActive) return;
         introActive = false;
-        cancelAnimationFrame(introRaf);
-        clearTimeout(introLockTimer);
-        clearTimeout(introCleanupTimer);
-
-        introDigits.textContent = '100';
-        introBarFill.style.width = '100%';
-        setIntroWord('LISTO');
-        introTop.classList.add('locked', 'exiting');
-        introBottom.classList.add('locked', 'exiting');
-        if (fast) {
-          introTop.classList.add('fast');
-          introBottom.classList.add('fast');
+        clearIntroTimers();
+        if (!introShort) {
+          try { localStorage.setItem(INTRO_SEEN_KEY, '1'); } catch {}
         }
-
-        introCleanupTimer = setTimeout(() => {
-          introTop.classList.add('done');
-          introBottom.classList.add('done');
-          if (pendingWelcomeUser) {
-            const u = pendingWelcomeUser;
-            pendingWelcomeUser = null;
-            openWelcomeModal(u);
-          }
-        }, fast ? 450 : 750);
+        setIntroClass('fast', fast);
+        setIntroClass('exiting', true);
+        introLater(() => {
+          setIntroClass('done', true);
+          showPendingWelcome();
+        }, fast ? 400 : 550);
       }
 
-      function runIntro(cloudMode = true) {
+      // Drop the curtain without animating (the login screen takes over)
+      function cancelIntro() {
+        introActive = false;
+        clearIntroTimers();
+        setIntroClass('done', true);
+      }
+
+      function runIntro(forceFull = false) {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          introTop.classList.add('done');
-          introBottom.classList.add('done');
-          if (pendingWelcomeUser) {
-            const u = pendingWelcomeUser;
-            pendingWelcomeUser = null;
-            openWelcomeModal(u);
-          }
+          showPendingWelcome();
           return;
         }
 
-        cancelAnimationFrame(introRaf);
-        clearTimeout(introLockTimer);
-        clearTimeout(introCleanupTimer);
-
-        introActive = true;
-        introTop.classList.remove('done', 'exiting', 'locked', 'fast');
-        introBottom.classList.remove('done', 'exiting', 'locked', 'fast');
-        introDigits.textContent = '00';
-        introBarFill.style.width = '0%';
-        setIntroWord(cloudMode ? 'CONECTANDO' : 'ÍNDICE');
-
-        const duration = 1280;
-        const start = performance.now();
-
-        function tick(now) {
-          if (!introActive) return;
-          const t = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - t, 2.35);
-          const pct = Math.min(100, Math.round(eased * 100));
-
-          introDigits.textContent = pct < 100 ? pad2(pct) : '100';
-          introBarFill.style.width = pct + '%';
-
-          if (cloudMode) {
-            if (pct >= 88) setIntroWord('LISTO');
-            else if (pct >= 34) setIntroWord('CARGANDO TUS NOTAS');
-          } else {
-            if (pct >= 88) setIntroWord('LISTO');
-            else if (pct >= 44) setIntroWord('RETÍCULA');
-          }
-
-          if (t < 1) {
-            introRaf = requestAnimationFrame(tick);
-          } else {
-            introTop.classList.add('locked');
-            introBottom.classList.add('locked');
-            introLockTimer = setTimeout(() => finishIntro(false), 110);
-          }
+        clearIntroTimers();
+        introShort = false;
+        if (!forceFull) {
+          try { introShort = localStorage.getItem(INTRO_SEEN_KEY) === '1'; } catch {}
         }
+        introActive = true;
+        introStart = performance.now();
+        ['exiting', 'locked', 'fast'].forEach(c => setIntroClass(c, false));
+        setIntroClass('short', introShort);
+        introBarFill.style.width = '0%';
+        setIntroClass('done', false);
 
-        introRaf = requestAnimationFrame(tick);
+        if (introShort) {
+          // Normally opens before any text is needed
+          setIntroStatus('');
+          introLater(() => setIntroStatus('CONECTANDO'), 500);
+          introLater(() => finishIntro(true), INTRO_SHORT_MAX_MS);
+        } else {
+          setIntroStatus('CONECTANDO');
+          void introBarFill.offsetWidth;
+          introBarFill.style.width = '35%';
+          introLater(() => finishIntro(), INTRO_MAX_MS);
+        }
+      }
+
+      // The user is known and their cached notes are already rendered
+      function introSessionReady() {
+        if (!introActive) return;
+        if (introShort) {
+          finishIntro(true);
+        } else {
+          introBarFill.style.width = '70%';
+        }
+      }
+
+      // The cloud answered (or failed): say what is really loaded
+      function introCloudSettled() {
+        if (!introActive || introShort) return;
+        const count = notes.length === 1 ? '1 NOTA' : `${notes.length} NOTAS`;
+        if (cloudReachable) {
+          setIntroStatus(notes.length ? count : 'LISTO');
+          introBarFill.style.width = '100%';
+          setIntroClass('locked', true);
+        } else {
+          setIntroStatus(notes.length ? `SIN CONEXIÓN · ${count} EN ESTE EQUIPO` : 'SIN CONEXIÓN');
+        }
+        const elapsed = performance.now() - introStart;
+        introLater(() => finishIntro(), Math.max(INTRO_MIN_MS - elapsed, INTRO_READ_MS));
+      }
+
+      function replayIntro() {
+        runIntro(true);
+        introSessionReady();
+        introCloudSettled();
       }
 
       function handleIntroSkip(e) {
         if (!introActive) return;
-        e.preventDefault();
-        e.stopPropagation();
+        if (e.type === 'keydown') {
+          if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+          // Only ESC belongs to the intro; any other key or shortcut also reaches the app
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }
         finishIntro(true);
       }
 
