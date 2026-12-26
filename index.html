@@ -2748,7 +2748,7 @@
     .cal-add input:focus-visible { outline: none; }
     .cal-add input::placeholder { color: var(--ink-faint); }
     .cal-add button { padding: 0 8px; font-family: var(--font-sans); font-size: 14px; font-weight: 600; line-height: var(--line); color: var(--c-link); }
-    .cal-add input:placeholder-shown + button { visibility: hidden; }
+    .cal-add input:placeholder-shown + button { display: none; }
     .cal-ruled { cursor: text; }
 
     .cal-more { color: var(--c-link); font-weight: 600; text-align: left; }
@@ -2879,6 +2879,10 @@
       .app.mobile-editor:not(.cal-open) .cal-quick { display: inline-flex; }
       .app:not(.mobile-editor) .cal-quick { display: none !important; }
       .cal-line + .cal-line { min-height: 40px; margin-bottom: 8px; }
+      /* The date gets its own line: next to the tabs it would break into three */
+      .cal-line:has(.cal-tabs) { flex-wrap: wrap; gap: 0; }
+      .cal-line .cal-tabs { width: 100%; margin-left: -10px; }
+      .cal-line .note-header-rule { order: 1; white-space: nowrap; }
       .cal-num { font-size: 17px; }
       .cal-add input { font-size: max(16px, 1em); }
       .cal-nav .cal-now { display: none; }
