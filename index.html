@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Reenie+Beanie&family=Solway:wght@500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="editor.js"></script>
   <style>
     /* Notebook system: graphite ink, ruled sheets with a red margin,
        and a desk that takes the color of the open note's channel */
@@ -25,7 +26,7 @@
       --line-color: #DDDCD8;
       --margin: #E5484D;
       --field-base: #FFFFFF;
-      --field-mix: 88%;
+      --field-mix: 62%;
       --cover: #F5B62E;
       --marble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.06' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.885 0 0 0 0 0.595 0 0 0 0 0.09 14 0 0 0 -6.8'/%3E%3C/filter%3E%3Crect width='640' height='640' filter='url%28%23m%29'/%3E%3C/svg%3E");
 
@@ -60,7 +61,7 @@
       --t: 130ms cubic-bezier(0.2, 0, 0, 1);
       --topbar-h: 56px;
       --statusbar-h: 32px;
-      --sidebar-w: 336px;
+      --sidebar-w: 364px;
     }
 
     /* Night theme (stored as "carbon") */
@@ -682,6 +683,7 @@
       display: flex;
       gap: 4px;
       padding: 4px 12px 8px;
+      align-items: center;
     }
 
     .filter-tab {
@@ -724,13 +726,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 28px;
+      height: 30px;
       margin-right: 2px;
       min-width: 0;
       border-radius: 5px 5px 0 0;
       background: var(--ch-bg);
       color: var(--ch-fg);
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
@@ -757,10 +759,12 @@
 
     .tag-bar {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       gap: 5px;
       padding: 10px 12px 0;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
 
     .tag-bar.empty {
@@ -807,10 +811,11 @@
       display: flex;
       align-items: center;
       gap: 2px;
+      margin-left: auto;
     }
 
     .sort-btn {
-      padding: 2px 7px;
+      padding: 4px 6px;
       font-family: var(--font-sans);
       font-size: 12px;
       color: var(--ink-muted);
@@ -1638,6 +1643,157 @@
         repeating-linear-gradient(90deg, transparent 0 calc(var(--line) - 1px), var(--line-color) calc(var(--line) - 1px) var(--line));
     }
 
+    @media (max-width: 960px) {
+      .topbar .kbd-btn {
+        display: none;
+      }
+    }
+
+    /* Rich editor (editor.js): marks are drawn, never shown */
+    div.body-textarea {
+      display: flex;
+      flex-direction: column;
+      cursor: text;
+    }
+
+    .body-textarea .cm-editor {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      outline: none;
+    }
+
+    .body-textarea .cm-scroller {
+      flex: 1;
+      overflow: visible;
+      font-family: inherit;
+      line-height: inherit;
+    }
+
+    .body-textarea .cm-content {
+      padding: 0;
+      caret-color: var(--margin);
+    }
+
+    .body-textarea .cm-line {
+      padding: 0;
+    }
+
+    .body-textarea .cm-cursor {
+      border-left: 2px solid var(--margin);
+    }
+
+    .body-textarea .cm-placeholder {
+      color: var(--ink-faint);
+    }
+
+    .body-textarea .cm-editor .cm-selectionLayer .cm-selectionBackground {
+      background: rgba(255, 208, 40, 0.45);
+    }
+
+    /* Sizes change, line height does not: text stays on the ruled lines */
+    .fx-h1, .fx-h2, .fx-h3 {
+      font-family: var(--title-font);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .fx-h1 { font-size: 1.5em; line-height: var(--line); }
+    .fx-h2 { font-size: 1.28em; line-height: var(--line); }
+    .fx-h3 { font-size: 1.08em; line-height: var(--line); }
+
+    .fx-bold { font-weight: 700; }
+    .fx-em { font-style: italic; }
+    .fx-under { text-decoration: underline; text-underline-offset: 3px; }
+
+    .fx-strike,
+    .fx-done {
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+
+    .body-textarea .cm-line.fx-item {
+      padding-left: 28px;
+      text-indent: -28px;
+    }
+
+    .fx-item > * {
+      text-indent: 0;
+    }
+
+    .fx-check {
+      margin: 0 10px 0 0;
+      vertical-align: -3px;
+      cursor: pointer;
+    }
+
+    .fx-bullet {
+      display: inline-block;
+      width: 28px;
+      padding-left: 6px;
+      color: var(--margin);
+    }
+
+    .body-textarea .cm-line.fx-quote {
+      padding-left: 16px;
+      color: var(--ink-muted);
+      box-shadow: inset 3px 0 0 var(--margin);
+    }
+
+    .body-textarea .cm-line.fx-code {
+      padding: 0 14px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      line-height: var(--line);
+    }
+
+    .fx-code-start { border-radius: 4px 4px 0 0; }
+    .fx-code-end { border-radius: 0 0 4px 4px; }
+
+    .fx-inline-code {
+      padding: 1px 4px;
+      background: var(--paper-hover);
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+    }
+
+    .fx-link {
+      border-bottom: 2px solid var(--c-link);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fx-missing {
+      border-bottom: 2px dashed var(--margin);
+      cursor: text;
+    }
+
+    .fx-rule {
+      display: inline-block;
+      width: 100%;
+      height: 0;
+      border-top: 2px solid var(--ink);
+      vertical-align: middle;
+    }
+
+    .fx-image {
+      display: inline-flex;
+      height: calc(var(--line) * 7);
+      max-width: 100%;
+      padding: 6px 0;
+      vertical-align: bottom;
+    }
+
+    .fx-image img {
+      max-width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 3px;
+    }
+
     .editor-pane.mode-edit .edit-col {
       flex: 1;
     }
@@ -1733,6 +1889,7 @@
     }
 
     /* Marker stroke: uneven ends, slightly see-through */
+    .fx-mark,
     .body-preview mark {
       margin: 0 -0.15em;
       padding: 0.08em 0.35em;
@@ -1743,6 +1900,7 @@
       box-decoration-break: clone;
     }
 
+    [data-theme="carbon"] .fx-mark,
     [data-theme="carbon"] .body-preview mark {
       color: #2B2B2E;
       background: linear-gradient(101deg, rgba(255, 214, 66, 0) 0.4%, #FFE270 2.2% 97%, rgba(255, 214, 66, 0) 99.5%);
@@ -2658,7 +2816,6 @@
 
       .channel-btn {
         height: 38px;
-        font-size: 12px;
       }
 
       .tag-bar {
@@ -3601,20 +3758,18 @@
             <span>Fijas</span>
             <span class="filter-count" id="countPinned">0</span>
           </button>
-        </div>
-
-        <div class="channel-strip" id="channelStrip"></div>
-
-        <div class="tag-bar empty" id="tagBar"></div>
-
-        <div class="index-meta">
-          <span id="indexCounter">0 notas</span>
           <div class="sort-group">
             <button class="sort-btn active" data-sort="updated">Fecha</button>
             <button class="sort-btn" data-sort="title">A—Z</button>
             <button class="sort-btn" data-sort="category">Color</button>
           </div>
         </div>
+
+        <div class="channel-strip" id="channelStrip"></div>
+
+        <div class="tag-bar empty" id="tagBar"></div>
+
+        <div class="index-meta" id="indexCounter" hidden></div>
 
         <div class="note-list" id="noteList"></div>
       </aside>
@@ -4117,7 +4272,20 @@
       const imgFileInput = $('imgFileInput');
       const mediaDock = $('mediaDock');
       const mediaDockList = $('mediaDockList');
-      const bodyInput = $('bodyInput');
+      const PENCIL_CHECK = '<svg class="pencil-check" viewBox="0 0 30 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5c2.2 1.7 4.1 4.3 5.6 7.6C13.4 14.2 18.7 7.3 27 2.6" stroke-width="2.9"/><path d="M5 14.8c2 1.9 3.5 4 4.9 7" stroke-width="1.6"/></svg>';
+      // Rich editor when editor.js loaded, the plain textarea otherwise
+      const bodyInput = window.FolioEditor
+        ? window.FolioEditor.mount($('bodyInput'), {
+            checkSvg: PENCIL_CHECK,
+            linkExists: title => Boolean(findNoteByTitle(title)),
+            openLink: title => {
+              const target = findNoteByTitle(title);
+              if (target) selectNote(target.id);
+            },
+            hydrateImages: el => hydrateMediaImages(el),
+            onKey: e => handleBodyKey(e)
+          })
+        : $('bodyInput');
       const bodyPreview = $('bodyPreview');
       const backlinksPanel = $('backlinksPanel');
       const backlinksList = $('backlinksList');
@@ -4573,7 +4741,7 @@
         renderEditor();
         renderSidebar();
 
-        if (viewMode === 'edit') {
+        if (viewMode === 'edit' && !bodyInput.isRich) {
           showToast('Imagen adjunta', 'Ver vista', () => setViewMode('preview'));
         } else {
           showToast('Imagen adjunta');
@@ -5423,7 +5591,8 @@
         });
 
         const filtered = getFilteredNotes();
-        indexCounter.textContent = filtered.length === notes.length ? `${notes.length} ${notes.length === 1 ? 'nota' : 'notas'}` : `${filtered.length} de ${notes.length}`;
+        indexCounter.hidden = filtered.length === notes.length;
+        indexCounter.textContent = `${filtered.length} de ${notes.length} notas`;
 
         if (filtered.length === 0) {
           const isFiltered = Boolean(searchQuery || activeCategory || activeTag || scope === 'pinned');
@@ -5534,7 +5703,8 @@
         noteTimestamp.textContent = formatStamp(note.updatedAt);
 
         if (titleInput.value !== note.title) titleInput.value = note.title;
-        if (bodyInput.value !== note.body) bodyInput.value = note.body;
+        if (bodyInput.isRich) bodyInput.openNote(note.id, note.body);
+        else if (bodyInput.value !== note.body) bodyInput.value = note.body;
 
         pinBtn.classList.toggle('active', !!note.pinned);
 
@@ -5553,6 +5723,7 @@
       function autoResizeBody() {
         titleInput.style.height = 'auto';
         if (titleInput.scrollHeight) titleInput.style.height = titleInput.scrollHeight + 'px';
+        if (bodyInput.isRich) return; // grows by itself
         bodyInput.style.height = 'auto';
         bodyInput.style.height = Math.max(260, bodyInput.scrollHeight) + 'px';
       }
@@ -5699,7 +5870,7 @@
             html += `
               <div class="check-row ${done ? 'done' : ''}" data-line="${idx}">
                 <span class="check-box">
-                  ${done ? '<svg class="pencil-check" viewBox="0 0 30 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5c2.2 1.7 4.1 4.3 5.6 7.6C13.4 14.2 18.7 7.3 27 2.6" stroke-width="2.9"/><path d="M5 14.8c2 1.9 3.5 4 4.9 7" stroke-width="1.6"/></svg>' : ''}
+                  ${done ? PENCIL_CHECK : ''}
                 </span>
                 <span class="check-text">${formatInline(checkMatch[2])}</span>
               </div>
@@ -6119,95 +6290,64 @@
         const end = el.selectionEnd;
         const val = el.value;
         const selected = val.slice(start, end);
+        // [from, to, replacement, selection start, selection end]
+        let edit = null;
 
-        const before = val.slice(0, start);
-        const after = val.slice(end);
-        let insert = '';
-        let cursorOffset = 0;
-
-        const needsNewline = before.length > 0 && !before.endsWith('\n');
-        const nl = needsNewline ? '\n' : '';
-
-        const wrapToggle = (delim, placeholder) => {
-          const dLen = delim.length;
-          if (selected && selected.startsWith(delim) && selected.endsWith(delim) && selected.length >= dLen * 2) {
-            const inner = selected.slice(dLen, -dLen);
-            return { text: inner, offset: inner.length };
+        const wrap = (delim, placeholder) => {
+          const d = delim.length;
+          // *italic* and ***both*** hold a single star; **bold** alone does not
+          const single = delim !== '*' || /\**$/.exec(val.slice(0, start))[0].length % 2 === 1;
+          // Already inside a pair: take the marks away
+          if (selected && val.slice(start - d, start) === delim && val.slice(end, end + d) === delim && single) {
+            return [start - d, end + d, selected, start - d, end - d];
+          }
+          if (selected.length > d * 2 && selected.startsWith(delim) && selected.endsWith(delim)) {
+            return [start, end, selected.slice(d, -d), start, end - d * 2];
           }
           const inner = selected || placeholder;
-          const out = `${delim}${inner}${delim}`;
-          return { text: out, offset: selected ? out.length : out.length - dLen };
+          return [start, end, delim + inner + delim, start + d, start + d + inner.length];
+        };
+
+        // Line styles apply to every selected line; choosing the same one again removes it
+        const line = prefix => {
+          const from = val.lastIndexOf('\n', start - 1) + 1;
+          const stop = val.indexOf('\n', end);
+          const to = stop === -1 ? val.length : stop;
+          const old = val.slice(from, to).split('\n');
+          const known = /^(#{1,3}\s+|\s*-\s*\[[ xX]\](?:\s|$)|\s*[-*]\s+|>\s?)/;
+          const kind = l => (known.exec(l)?.[0] || '').replace(/[xX]/, ' ').trim();
+          const same = old.every(l => kind(l) === prefix.trim());
+          const text = old.map(l => (same ? '' : prefix) + l.replace(known, '')).join('\n');
+          const caret = Math.max(from, start + text.split('\n')[0].length - old[0].length);
+          return [from, to, text, old.length > 1 ? from : caret, old.length > 1 ? from + text.length : caret];
         };
 
         switch (type) {
-          case 'h1':
-            insert = `${nl}# ${selected || 'Título'}`;
-            cursorOffset = insert.length;
-            break;
-          case 'h2':
-            insert = `${nl}## ${selected || 'Sección'}`;
-            cursorOffset = insert.length;
-            break;
-          case 'h3':
-            insert = `${nl}### ${selected || 'Subsección'}`;
-            cursorOffset = insert.length;
-            break;
-          case 'bold': {
-            const r = wrapToggle('**', 'texto');
-            insert = r.text; cursorOffset = r.offset;
-            break;
-          }
-          case 'italic': {
-            const r = wrapToggle('*', 'texto');
-            insert = r.text; cursorOffset = r.offset;
+          case 'h1': edit = line('# '); break;
+          case 'h2': edit = line('## '); break;
+          case 'h3': edit = line('### '); break;
+          case 'bullet': edit = line('- '); break;
+          case 'check': edit = line('- [ ] '); break;
+          case 'quote': edit = line('> '); break;
+          case 'bold': edit = wrap('**', 'texto'); break;
+          case 'italic': edit = wrap('*', 'texto'); break;
+          case 'underline': edit = wrap('__', 'texto'); break;
+          case 'strike': edit = wrap('~~', 'texto'); break;
+          case 'highlight': edit = wrap('==', 'destacado'); break;
+          case 'code': edit = wrap('`', 'código'); break;
+          case 'link': edit = [start, end, `[[${selected}`, end + 2, end + 2]; break;
+          case 'hr': {
+            const text = `${start > 0 && val[start - 1] !== '\n' ? '\n' : ''}---\n`;
+            edit = [start, end, text, start + text.length, start + text.length];
             break;
           }
-          case 'underline': {
-            const r = wrapToggle('__', 'texto');
-            insert = r.text; cursorOffset = r.offset;
-            break;
-          }
-          case 'strike': {
-            const r = wrapToggle('~~', 'texto');
-            insert = r.text; cursorOffset = r.offset;
-            break;
-          }
-          case 'highlight': {
-            const r = wrapToggle('==', 'destacado');
-            insert = r.text; cursorOffset = r.offset;
-            break;
-          }
-          case 'code': {
-            const r = wrapToggle('`', 'código');
-            insert = r.text; cursorOffset = r.offset;
-            break;
-          }
-          case 'bullet':
-            insert = `${nl}- ${selected}`;
-            cursorOffset = insert.length;
-            break;
-          case 'check':
-            insert = `${nl}- [ ] ${selected}`;
-            cursorOffset = insert.length;
-            break;
-          case 'quote':
-            insert = `${nl}> ${selected}`;
-            cursorOffset = insert.length;
-            break;
-          case 'link':
-            insert = `[[${selected}`;
-            cursorOffset = insert.length;
-            break;
-          case 'hr':
-            insert = `${nl}\n---\n`;
-            cursorOffset = insert.length;
-            break;
         }
+        if (!edit) return;
 
-        el.value = before + insert + after;
-        const pos = before.length + cursorOffset;
+        const [from, to, text, selFrom, selTo] = edit;
+        el.value = val.slice(0, from) + text + val.slice(to);
         el.focus();
-        el.setSelectionRange(pos, pos);
+        el.setSelectionRange(selFrom, selTo);
 
         note.body = el.value;
         note.updatedAt = Date.now();
@@ -6778,7 +6918,7 @@
       });
 
       // Smart List / Checklist Enter continuation + Wiki Autocomplete + Tab
-      bodyInput.addEventListener('keydown', (e) => {
+      function handleBodyKey(e) {
         if (wikiState) {
           if (e.key === 'ArrowDown') {
             e.preventDefault();
@@ -6868,7 +7008,8 @@
             return;
           }
         }
-      });
+      }
+      if (!bodyInput.isRich) bodyInput.addEventListener('keydown', handleBodyKey);
 
       wikiSuggest.addEventListener('mousedown', (e) => {
         const btn = e.target.closest('[data-wiki-pick]');
@@ -6972,7 +7113,7 @@
         }
 
         const tag = document.activeElement?.tagName;
-        const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+        const typing = tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement === bodyInput;
 
         if (e.key === 'Escape') {
           if (cmdModal.classList.contains('open')) {

@@ -1,12 +1,13 @@
 # FOLIO
 
-Bloc de notas de un solo archivo (`index.html`) con aspecto de cuaderno: tinta grafito, hojas rayadas con margen rojo y fichas con pestañas de color.
+Bloc de notas en una sola página (`index.html`) con aspecto de cuaderno: tinta grafito, hojas rayadas con margen rojo y fichas con pestañas de color.
 
 **Demo en vivo:** https://folio-weebapp.pages.dev
 
 ## Características
 
-- **Un solo archivo autónomo:** HTML, CSS y JavaScript sin dependencias de build.
+- **Página autónoma:** HTML, CSS y JavaScript en `index.html`, más el editor ya compilado en `editor.js`. Si `editor.js` no carga, se escribe en un campo de texto simple.
+- **Escritura sin símbolos:** al escribir se ven casillas, resaltado y enlaces de verdad; la nota se sigue guardando como Markdown.
 - **Aspecto de cuaderno:** cada nota es una hoja con su número de folio, el fondo toma el color de su canal, los canales son separadores en el borde de la hoja, papel de rayas o cuadros (`Cuadros`) y temas `Día` y `Noche`.
 - **Canales cromáticos + personalizados:** 5 canales base (`IDEA`, `SISTEMA`, `TAREA`, `CITA`, `BORRADOR`) más creación de canales personalizados con selector de color y contraste automático.
 - **Escritura y formato:** `H1–H3`, negrita, cursiva, subrayado, tachado, resaltado, código, listas y casillas interactivas, tipografía (`SANS` / `SERIF` / `MONO`), escala (`S` / `M` / `L`) y modos `Editar | Dividir | Vista`.
@@ -21,6 +22,14 @@ Abre `index.html` directamente en cualquier navegador o sírvelo con cualquier s
 
 ```bash
 npx serve .
+```
+
+## Cambiar el editor
+
+El código está en `editor/src.js` (usa CodeMirror 6). Tras cambiarlo, regenera `editor.js` y sube los dos:
+
+```bash
+cd editor && npm install && npm run build
 ```
 
 ## Publicación
