@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Folio</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232B2B2E'/%3E%3Cpath d='M7 5h18v16l-6 6H7z' fill='%23fff'/%3E%3Cpath d='M25 21h-6v6z' fill='%23F5B62E'/%3E%3Cpath d='M12 5v22' stroke='%23E5484D' stroke-width='3'/%3E%3Cpath d='M13.5 10.5H22M13.5 16.5H20' stroke='%232B2B2E' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Reenie+Beanie&family=Solway:wght@500;700&display=swap" rel="stylesheet">
@@ -2654,6 +2656,21 @@
       background: var(--pencil-line) center bottom 3px / calc(100% - 10px) 7px no-repeat;
     }
 
+    .cal-bell { display: inline-flex; align-items: center; gap: 6px; }
+    .cal-bell.on path:first-child { fill: var(--cover); }
+
+    /* Reminders dialog */
+    .rem-body p { font-size: 14px; line-height: 1.45; color: var(--ink-muted); }
+    .rem-body fieldset { border: none; display: flex; flex-wrap: wrap; gap: 8px; }
+    .rem-body legend { margin-bottom: 8px; font-weight: 600; }
+    .rem-day { position: relative; }
+    .rem-day input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .rem-day span { display: block; padding: 8px 12px; border: 1px solid var(--border); border-radius: 4px; font-size: 14px; }
+    .rem-day input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .rem-day input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .rem-hour { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+    .rem-hour select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 400; }
+
     .cal-nav button {
       min-width: 36px;
       height: 40px;
@@ -4517,6 +4534,12 @@
               <div class="cal-tabs" role="group" aria-label="Vista del calendario">
                 <button class="cal-tab" data-cal-view="hoy">Hoy</button>
                 <button class="cal-tab" data-cal-view="mes">Mes</button>
+                <button class="cal-tab cal-bell" id="calBell" title="Avisos de las tareas con fecha">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <path d="M3 11.5c1-1 1.2-2.2 1.2-4.2a3.8 3.8 0 0 1 7.6 0c0 2 .2 3.2 1.2 4.2z"/><path d="M6.6 13.8a1.6 1.6 0 0 0 2.8 0"/>
+                  </svg>
+                  <span>Avisos</span>
+                </button>
               </div>
             </div>
             <div class="cal-line">
@@ -4716,6 +4739,35 @@
         <button type="submit" class="auth-btn auth-btn-primary">Agregar</button>
         <div class="cat-custom-list" id="catCustomList"></div>
       </form>
+    </div>
+  </div>
+
+  <!-- REMINDERS MODAL -->
+  <div class="modal-backdrop" id="remModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-label="Avisos">
+      <div class="modal-head">
+        <span>Avisos</span>
+        <button class="modal-close" id="closeRemBtn" aria-label="Cerrar">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
+            <path d="M3 3l10 10M13 3L3 13"/>
+          </svg>
+        </button>
+      </div>
+      <div class="auth-body rem-body">
+        <p id="remIntro"></p>
+        <button type="button" class="auth-btn auth-btn-primary" id="remOnBtn">Activar en este dispositivo</button>
+        <div class="auth-msg" id="remMsg" role="status" hidden></div>
+        <fieldset id="remDays">
+          <legend>Cuándo avisar</legend>
+          <label class="rem-day"><input type="checkbox" value="7"><span>1 semana antes</span></label>
+          <label class="rem-day"><input type="checkbox" value="3"><span>3 días antes</span></label>
+          <label class="rem-day"><input type="checkbox" value="1"><span>1 día antes</span></label>
+          <label class="rem-day"><input type="checkbox" value="0"><span>El mismo día</span></label>
+        </fieldset>
+        <label class="rem-hour">A qué hora <select id="remHour"></select></label>
+        <button type="button" class="auth-btn auth-btn-secondary" id="remTestBtn">Enviar un aviso de prueba</button>
+        <button type="button" class="auth-btn auth-btn-secondary auth-btn-danger" id="remOffBtn">Quitar de este dispositivo</button>
+      </div>
     </div>
   </div>
 
@@ -5604,9 +5656,12 @@
         while (flushPromise) await flushPromise;
         if (!currentUser || !sb) return false;
         if (!hasPendingSync()) return true;
+        const changed = [...dirtyNoteIds, ...deletedNoteIds];
         flushPromise = pushPendingChanges();
         try {
-          return await flushPromise;
+          const ok = await flushPromise;
+          if (ok) sendReminderTasks(changed);
+          return ok;
         } finally {
           flushPromise = null;
         }
@@ -5789,7 +5844,9 @@
         } finally {
           isPullingCloud = false;
         }
-        return ok && await flushDirtyToCloud();
+        const synced = ok && await flushDirtyToCloud();
+        if (synced) refreshReminders();
+        return synced;
       }
 
       function updateAuthUI() {
@@ -5906,6 +5963,10 @@
               renderAll();
             }
           } catch {}
+          if (new URLSearchParams(location.search).get('ver') === 'hoy') {
+            history.replaceState(null, '', location.pathname);
+            openCalendar('hoy');
+          }
           introSessionReady();
           cloudReachable = false;
           await pullCloudNotes(true);
@@ -5920,6 +5981,7 @@
           activeId = null;
           calOpen = false;
           calDraft = '';
+          reminders = null;
           renderAll();
           showGateScreen();
         }
@@ -7199,6 +7261,157 @@
         });
       }
 
+      /* ---------- Reminders ----------
+         The avisos Worker sends them. It only gets the open tasks with a date, and only
+         while some device of the account has reminders on */
+      const remModal = $('remModal');
+      const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+      const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      let reminders = null; // { key, active, device, days, hour } as the Worker has them
+      $('remHour').innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${h}:00</option>`).join('');
+
+      async function callReminders(path, data) {
+        const { data: auth } = await sb.auth.getSession();
+        const res = await fetch(`/avisos/${path}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth.session?.access_token}` },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error(`avisos ${res.status}`);
+        return res.json();
+      }
+
+      async function getPushSubscription() {
+        if (!canPush) return null;
+        const registration = await navigator.serviceWorker.getRegistration();
+        return registration ? registration.pushManager.getSubscription() : null;
+      }
+
+      const sentReminders = new Map(); // note id: what was last sent, to skip edits that change no date
+
+      async function sendReminderTasks(ids, all = false) {
+        if (!reminders?.active) return;
+        const today = todayNumber();
+        const lists = Object.fromEntries(ids.map(id => [id, []]));
+        datedTasks().forEach(t => {
+          if (!t.done && t.day >= today) lists[t.noteId]?.push({ day: t.day, text: t.text });
+        });
+        const changed = Object.entries(lists).filter(([id, list]) => all || JSON.stringify(list) !== (sentReminders.get(id) || '[]'));
+        if (!changed.length && !all) return;
+        try {
+          const { active } = await callReminders('tasks', { all, notes: Object.fromEntries(changed) });
+          if (reminders) reminders.active = active;
+          changed.forEach(([id, list]) => sentReminders.set(id, JSON.stringify(list)));
+        } catch {} // the next full sync sends them again
+      }
+
+      // Runs after each full sync, when the notes here are up to date
+      async function refreshReminders() {
+        const userId = currentUser?.id;
+        try {
+          const endpoint = (await getPushSubscription())?.endpoint;
+          const state = await callReminders('state', { endpoint });
+          if (currentUser?.id !== userId) return;
+          reminders = state;
+          // Browsers may replace a subscription on their own
+          if (!state.device && canPush && Notification.permission === 'granted' && localStorage.getItem('folio_avisos') === userId) await subscribeDevice();
+          sendReminderTasks(notes.map(n => n.id), true);
+        } catch {}
+        renderReminders();
+      }
+
+      async function subscribeDevice() {
+        await navigator.serviceWorker.register('sw.js');
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription()
+          || await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: reminders.key });
+        const { endpoint, keys } = subscription.toJSON();
+        await callReminders('subscribe', { endpoint, ...keys, zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+        localStorage.setItem('folio_avisos', currentUser.id);
+        reminders.active = reminders.device = true;
+      }
+
+      async function turnRemindersOn() {
+        // Asked first: browsers only allow it right after a click
+        if (await Notification.requestPermission() !== 'granted') {
+          throw new Error('El navegador tiene bloqueadas las notificaciones de Folio. Permítelas en los ajustes del sitio y vuelve a intentarlo.');
+        }
+        await subscribeDevice();
+        await sendReminderTasks(notes.map(n => n.id), true);
+        return testReminder();
+      }
+
+      async function testReminder() {
+        const { endpoint } = await getPushSubscription();
+        const { ok } = await callReminders('test', { endpoint });
+        if (!ok) throw new Error('No se pudo enviar el aviso de prueba. Inténtalo de nuevo en un rato.');
+        return 'Aviso de prueba enviado. Si no lo ves, revisa que tu equipo no tenga las notificaciones silenciadas.';
+      }
+
+      async function turnRemindersOff() {
+        localStorage.removeItem('folio_avisos');
+        const subscription = await getPushSubscription();
+        if (!subscription) return;
+        const { endpoint } = subscription;
+        await subscription.unsubscribe();
+        if (reminders) reminders.device = false;
+        await callReminders('unsubscribe', { endpoint });
+      }
+
+      async function saveReminderSettings() {
+        const days = [...$('remDays').querySelectorAll('input:checked')].map(i => Number(i.value));
+        const hour = Number($('remHour').value);
+        await callReminders('settings', { days, hour });
+        Object.assign(reminders, { days, hour });
+        return days.length ? 'Guardado para todos tus dispositivos.' : 'Sin ningún día elegido no llegará ningún aviso.';
+      }
+
+      // Runs what a control of the dialog does and says how it went
+      async function remindersAction(action) {
+        const controls = remModal.querySelectorAll('.rem-body button, .rem-body input, .rem-body select');
+        controls.forEach(c => { c.disabled = true; });
+        setAuthMessage($('remMsg'), '');
+        try {
+          setAuthMessage($('remMsg'), await action(), 'ok');
+        } catch (error) {
+          const known = error.constructor === Error && !error.message.startsWith('avisos');
+          setAuthMessage($('remMsg'), known ? error.message : 'No se pudo completar. Revisa tu conexión e inténtalo de nuevo.', 'err');
+        }
+        controls.forEach(c => { c.disabled = false; });
+        renderReminders();
+      }
+
+      function renderReminders() {
+        const on = Boolean(reminders?.device);
+        $('calBell').classList.toggle('on', on);
+        $('calBell').setAttribute('aria-label', on ? 'Avisos: activados en este dispositivo' : 'Avisos: desactivados en este dispositivo');
+        $('remIntro').textContent = !canPush && isIos
+          ? 'En iPhone y iPad, primero añade Folio a la pantalla de inicio: en Safari toca Compartir y luego «Añadir a pantalla de inicio». Ábrelo desde ese icono y activa aquí los avisos.'
+          : !canPush ? 'Este navegador no permite avisos. Prueba con Chrome, Edge, Firefox o Safari.'
+          : !reminders ? 'No se pudo conectar con el servicio de avisos. Revisa tu conexión y vuelve a abrir esta ventana.'
+          : on ? 'Este dispositivo recibe avisos de tus tareas con fecha, aunque Folio esté cerrado.'
+          : 'Recibe una notificación días antes de tus tareas con fecha, aunque Folio esté cerrado. Actívalo en cada dispositivo donde la quieras. Para enviarla, se guarda una copia del texto y la fecha de esas tareas en el servicio de avisos de Folio.';
+        $('remOnBtn').hidden = on || !canPush || !reminders;
+        $('remTestBtn').hidden = $('remOffBtn').hidden = !on;
+        $('remDays').hidden = $('remHour').parentElement.hidden = !on;
+        if (!reminders) return;
+        $('remDays').querySelectorAll('input').forEach(i => { i.checked = reminders.days.includes(Number(i.value)); });
+        $('remHour').value = reminders.hour;
+      }
+
+      function openReminders() {
+        setAuthMessage($('remMsg'), '');
+        renderReminders();
+        remModal.classList.add('open');
+        remModal.setAttribute('aria-hidden', 'false');
+        if (!reminders && currentUser) refreshReminders();
+      }
+
+      function closeReminders() {
+        remModal.classList.remove('open');
+        remModal.setAttribute('aria-hidden', 'true');
+      }
+
       function renderAll() {
         renderSidebar();
         renderEditor();
@@ -7297,6 +7510,7 @@
           { group: 'Acción', label: 'Nueva nota', meta: 'Alt+N', run: () => createNote() },
           { group: 'Acción', label: 'Calendario: Hoy', meta: 'Alt+C', run: () => openCalendar('hoy') },
           { group: 'Acción', label: 'Calendario: mes', meta: '', run: () => openCalendar('mes') },
+          { group: 'Acción', label: 'Avisos de las tareas con fecha', meta: '', run: () => openReminders() },
           { group: 'Acción', label: prefs.theme === 'carbon' ? 'Cambiar a tema Día' : 'Cambiar a tema Noche', meta: 'Alt+T', run: () => toggleTheme() },
           { group: 'Acción', label: 'Dividir (Editar + Vista)', meta: 'Alt+S', run: () => setViewMode(viewMode === 'split' ? 'edit' : 'split') },
           { group: 'Acción', label: 'Alternar Vista / Editar', meta: 'Alt+V', run: () => setViewMode(viewMode === 'preview' ? 'edit' : 'preview') },
@@ -7797,6 +8011,21 @@
       [notebook, bodyPreview, mediaDock, sheet.querySelector('.note-head-wrap')].forEach(el => bookResize.observe(el));
       document.fonts?.ready.then(layoutBook);
 
+      // Reminders
+      $('calBell').addEventListener('click', openReminders);
+      $('closeRemBtn').addEventListener('click', closeReminders);
+      remModal.addEventListener('click', (e) => { if (e.target === remModal) closeReminders(); });
+      $('remOnBtn').addEventListener('click', () => remindersAction(turnRemindersOn));
+      $('remTestBtn').addEventListener('click', () => remindersAction(testReminder));
+      $('remOffBtn').addEventListener('click', () => remindersAction(async () => {
+        await turnRemindersOff();
+        return 'Avisos quitados de este dispositivo.';
+      }));
+      [$('remDays'), $('remHour')].forEach(el => el.addEventListener('change', () => remindersAction(saveReminderSettings)));
+      navigator.serviceWorker?.addEventListener('message', (e) => {
+        if (e.data === 'hoy' && currentUser) openCalendar('hoy');
+      });
+
       // Calendar sheet
       $('calEntry').addEventListener('click', () => openCalendar());
       $('calPrev').addEventListener('click', () => showCalMonth(monthStart(calMonth, -1)));
@@ -8022,6 +8251,7 @@
       signOutBtn.addEventListener('click', async () => {
         if (!sb) return;
         await flushDirtyToCloud();
+        await turnRemindersOff().catch(() => {});
         await sb.auth.signOut();
         closeAuthModal();
         showToast('Sesión cerrada');
@@ -8510,6 +8740,10 @@
           }
           if (catModal.classList.contains('open')) {
             closeCatModal();
+            return;
+          }
+          if (remModal.classList.contains('open')) {
+            closeReminders();
             return;
           }
           if (welcomeModal.classList.contains('open')) {
