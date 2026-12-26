@@ -1643,13 +1643,28 @@
         repeating-linear-gradient(90deg, transparent 0 calc(var(--line) - 1px), var(--line-color) calc(var(--line) - 1px) var(--line));
     }
 
-    @media (max-width: 960px) {
+    @media (min-width: 821px) and (max-width: 960px) {
       :root {
         --sidebar-w: 290px;
       }
 
       .topbar .kbd-btn {
         display: none;
+      }
+
+      .channel-strip .channel-btn {
+        flex: 1 1 auto;
+        padding: 0 1px;
+        font-size: 10.5px;
+      }
+
+      .filter-bar .filter-tab {
+        padding-inline: 8px;
+      }
+
+      .sort-btn {
+        padding: 4px;
+        white-space: nowrap;
       }
     }
 
