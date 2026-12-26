@@ -1,0 +1,7 @@
+// Cloudflare Pages settings of the site
+{
+  "name": "folio-weebapp",
+  "pages_build_output_dir": "./",
+  "compatibility_date": "2026-12-10",
+  "services": [{ "binding": "AVISOS", "service": "folio-avisos" }]
+}

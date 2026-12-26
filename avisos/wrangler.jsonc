@@ -1,0 +1,16 @@
+// The Worker that sends the reminders. VAPID_JWK (the key that signs them) is a secret kept only in Cloudflare
+{
+  "name": "folio-avisos",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "folio-avisos", "database_id": "7c18d6b8-d804-4fb8-bd35-98c13639afa9" }],
+  "vars": {
+    "SUPABASE_URL": "https://wqwuaupatpxscozywois.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_W5pWWrWmFWIfr-rgAGZERQ_Ft68-SuB",
+    "SITE_URL": "https://folio-weebapp.pages.dev"
+  }
+}
