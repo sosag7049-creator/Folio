@@ -7,6 +7,7 @@ Bloc de notas en una sola página (`index.html`) con aspecto de cuaderno: tinta 
 ## Características
 
 - **Página autónoma:** HTML, CSS y JavaScript en `index.html`, más el editor ya compilado en `editor.js`. Si `editor.js` no carga, se escribe en un campo de texto simple.
+- **Modo cuaderno u hoja libre:** las notas se reparten en hojas con anillas que se pasan solas al llenarse (también con `‹ ›`, `RePág`/`AvPág` o deslizando el dedo). `Alt+H` o el menú `···` cambian a una sola hoja continua. La entrada es un cuaderno que se abre.
 - **Escritura sin símbolos:** al escribir se ven casillas, resaltado y enlaces de verdad; la nota se sigue guardando como Markdown.
 - **Aspecto de cuaderno:** cada nota es una hoja con su número de folio, el fondo toma el color de su canal, los canales son separadores en el borde de la hoja, papel de rayas o cuadros (`Cuadros`) y temas `Día` y `Noche`.
 - **Canales cromáticos + personalizados:** 5 canales base (`IDEA`, `SISTEMA`, `TAREA`, `CITA`, `BORRADOR`) más creación de canales personalizados con selector de color y contraste automático.

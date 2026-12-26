@@ -1432,6 +1432,178 @@
       pointer-events: none;
     }
 
+    /* Notebook mode: covers, rings and one sheet at a time */
+    .notebook { display: contents; }
+    .rings, .pager { display: none; }
+
+    .editor-pane.book .canvas-scroll {
+      padding: 26px 74px 26px 40px;
+    }
+
+    .book .notebook {
+      display: block;
+      position: relative;
+      width: 100%;
+      max-width: 840px;
+      height: 100%;
+      min-height: 440px;
+      margin: 0 auto;
+      perspective: 2400px;
+    }
+
+    /* Cover, then the sheets still below */
+    .book .notebook::before,
+    .book .notebook::after {
+      content: '';
+      position: absolute;
+      border-radius: 4px 8px 8px 4px;
+    }
+
+    .book .notebook::before {
+      inset: -12px -12px -12px -14px;
+      background: color-mix(in srgb, var(--ch-bg) 88%, #2B2B2E);
+      box-shadow: 0 10px 26px rgba(30, 30, 32, 0.22);
+    }
+
+    .book .notebook::after {
+      inset: 0;
+      border-radius: 0 3px 3px 0;
+      box-shadow: 2px 2px 0 var(--paper), 3px 3px 0 var(--rule), 5px 5px 0 var(--paper), 6px 6px 0 var(--rule);
+    }
+
+    .book .canvas-inner {
+      z-index: 1;
+      height: 100%;
+      min-height: 0;
+      max-width: none;
+      padding-bottom: 0;
+      border-radius: 0 3px 3px 0;
+    }
+
+    .book .notebook > .canvas-inner { z-index: auto; }
+    .book .notebook::before { z-index: -2; }
+    .book .notebook::after { z-index: -1; }
+    .book .dividers { z-index: 6; }
+    .book .canvas-inner::after { background: linear-gradient(135deg, var(--paper-hover) 50%, var(--rule) 50%, var(--paper) 58%); }
+
+    .book .rings {
+      display: block;
+      position: absolute;
+      z-index: 5;
+      top: 14px;
+      bottom: 14px;
+      left: -22px;
+      width: 36px;
+      pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Ccircle cx='29' cy='19' r='4.5' fill='%232B2B2E' fill-opacity='.8'/%3E%3Cpath d='M29 18C27 6 5 6 5 14c0 6 12 7 22 5' fill='none' stroke='%2355555A' stroke-width='4.4' stroke-linecap='round'/%3E%3Cpath d='M28 16C25 7 6 7 5.4 13.4' fill='none' stroke='%23D5D5D8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 36px 34px repeat-y;
+    }
+
+    .book .editor-body-wrap,
+    .book .split-col {
+      min-height: 0;
+      flex: 1;
+    }
+
+    .book .edit-col { position: relative; }
+    .book .preview-col { overflow: hidden; }
+
+    .book div.body-textarea {
+      display: block;
+      flex: 1 1 0;
+      min-height: 0;
+    }
+
+    /* Room below the text so that the last sheet can also start at the top */
+    .book .cm-content { padding-bottom: 100vh !important; }
+    .book .body-preview { margin-bottom: 100vh; }
+
+    .book .wiki-suggest {
+      position: absolute;
+      inset: auto 0 0;
+      margin: 0;
+    }
+
+    .book .media-dock { max-height: 104px; overflow-y: auto; flex: none; }
+    .book .backlinks-panel { margin-top: 0; padding-top: 8px; flex: none; max-height: 78px; overflow-y: auto; }
+    .book .note-head-wrap { flex: none; }
+
+    .book .later .tags-editor,
+    .book .later .media-dock,
+    .book .later .note-header-rule,
+    .book .later .backlinks-panel { display: none; }
+
+    .book .later .title-input { margin-bottom: 14px; font-size: 20px; line-height: 30px; height: 30px !important; white-space: nowrap; overflow: hidden; }
+    .book .later .folio-num { line-height: 30px; }
+
+    .book .pager {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 44px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .pager button {
+      width: 40px;
+      height: 40px;
+      font-size: 24px;
+      line-height: 1;
+      color: var(--ink);
+      border-radius: 4px;
+    }
+
+    .pager button:hover:not(:disabled) { background: var(--paper-hover); }
+    .pager button:disabled { opacity: 0.25; cursor: default; }
+
+    /* Sheet being turned */
+    .turn {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      transform-origin: 0 50%;
+    }
+
+    .turn .canvas-inner { overflow: hidden; }
+
+    .turn-back {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: 0;
+      background: linear-gradient(270deg, rgba(30, 30, 32, 0.16), transparent 40%), var(--paper);
+    }
+
+    /* Shade that makes the lifted sheet stand out from the one below */
+    .turn:not(.still) .canvas-inner { box-shadow: 0 0 26px rgba(30, 30, 32, 0.3); }
+
+    .turn.forward, .turn.forward .turn-back { animation: turnSheet 620ms forwards; }
+    .turn.backward, .turn.backward .turn-back { animation: turnSheet 620ms reverse forwards; }
+    .turn.forward .turn-back, .turn.backward .turn-back { animation-name: turnBack; }
+
+    @keyframes turnSheet {
+      0%   { transform: rotateY(0); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7); }
+      50%  { transform: rotateY(-90deg); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.3, 0.5, 1); }
+      85%  { opacity: 1; }
+      100% { transform: rotateY(-168deg); opacity: 0; }
+    }
+
+    /* Past the vertical, the blank back of the sheet is what you see */
+    @keyframes turnBack {
+      0%, 49.9% { opacity: 0; }
+      50%, 100% { opacity: 1; }
+    }
+
+    @media (max-width: 820px) {
+      .editor-pane.book .canvas-scroll { padding: 16px 40px 16px 20px; }
+      .book .notebook::before { inset: -9px -8px -9px -12px; }
+      .book .rings { left: -17px; width: 27px; background-size: 27px 25.5px; }
+      .book .folio-num { padding-left: 9px; }
+    }
+
     .print-channel {
       display: none;
     }
@@ -1772,6 +1944,7 @@
     .fx-code-end { border-radius: 0 0 4px 4px; }
 
     .fx-inline-code {
+      line-height: 1;
       padding: 1px 4px;
       background: var(--paper-hover);
       border-radius: 3px;
@@ -3020,6 +3193,11 @@
       .toast,
       .folio-num,
       .dividers,
+      .notebook::before,
+      .notebook::after,
+      .rings,
+      .pager,
+      .turn,
       .canvas-inner::before,
       .canvas-inner::after,
       .modal-backdrop,
@@ -3036,11 +3214,14 @@
       .workspace,
       .editor-pane,
       .canvas-scroll,
+      .notebook,
       .canvas-inner,
       .editor-body-wrap,
       .preview-col {
         display: block !important;
         height: auto !important;
+        min-height: 0 !important;
+        max-width: none !important;
         overflow: visible !important;
         background: #FFFFFF !important;
         background-image: none !important;
@@ -3117,6 +3298,12 @@
       .drop-overlay {
         display: none !important;
       }
+    }
+
+    @media print {
+      .body-preview { clip-path: none !important; margin: 0 !important; }
+      .later .tags-editor { display: flex !important; }
+      .later .note-header-rule { display: block !important; }
     }
 
     /* =========================================
@@ -3321,12 +3508,15 @@
       pointer-events: none;
     }
 
+    /* Both halves share one hinge, so they open as a single cover */
     .intro-top.exiting {
-      animation: introSplitUp 550ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+      transform-origin: 0 100%;
+      animation: introSplitUp 700ms cubic-bezier(0.5, 0, 0.6, 1) forwards;
     }
 
     .intro-bottom.exiting {
-      animation: introSplitDown 550ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+      transform-origin: 0 0;
+      animation: introSplitDown 700ms cubic-bezier(0.5, 0, 0.6, 1) forwards;
     }
 
     .intro-top.exiting.fast {
@@ -3363,15 +3553,15 @@
     }
 
     @keyframes introSplitUp {
-      0%   { transform: translateY(0); opacity: 1; }
-      50%  { opacity: 1; }
-      100% { transform: translateY(-108vh); opacity: 0; }
+      0%   { transform: perspective(2400px) rotateY(0); opacity: 1; }
+      70%  { opacity: 1; }
+      100% { transform: perspective(2400px) rotateY(-100deg); opacity: 0; }
     }
 
     @keyframes introSplitDown {
-      0%   { transform: translateY(0); opacity: 1; }
-      50%  { opacity: 1; }
-      100% { transform: translateY(108vh); opacity: 0; }
+      0%   { transform: perspective(2400px) rotateY(0); opacity: 1; }
+      70%  { opacity: 1; }
+      100% { transform: perspective(2400px) rotateY(-100deg); opacity: 0; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -3390,12 +3580,13 @@
       color: var(--ink);
     }
 
-    /* Marbled composition-book cover, bound with cloth tape */
+    /* A notebook on the desk: it opens, turns two sheets and stops at the login page */
     .gate-screen {
       --tape: #2B2B2E;
-      background: var(--marble) var(--cover);
+      --book-w: min(480px, calc(100vw - 44px));
+      background: var(--desk);
       display: block;
-      overflow-y: auto;
+      overflow: hidden auto;
     }
 
     [data-theme="carbon"] .gate-screen {
@@ -3406,32 +3597,160 @@
       display: none;
     }
 
-    .gate-screen::before {
+    .gate-main {
+      min-height: 100%;
+      padding: 72px 0 40px;
+      display: grid;
+      place-items: center;
+      perspective: 2200px;
+      overflow: hidden;
+    }
+
+    .gate-book {
+      position: relative;
+      width: var(--book-w);
+      transform-style: preserve-3d;
+      transition: transform 1100ms cubic-bezier(0.5, 0.05, 0.2, 1);
+    }
+
+    /* Back cover, visible around the sheets */
+    .gate-book::before {
       content: '';
-      position: fixed;
+      position: absolute;
+      inset: -10px -10px -10px 0;
+      background: var(--marble) var(--cover);
+      border-radius: 0 10px 10px 0;
+      box-shadow: 0 18px 40px rgba(30, 30, 32, 0.28);
+    }
+
+    .book-page {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: min(620px, calc(100vh - 150px));
+      background: var(--paper);
+      border-radius: 0 5px 5px 0;
+      box-shadow: inset 22px 0 24px -20px rgba(30, 30, 32, 0.35);
+    }
+
+    .book-leaf {
+      position: absolute;
+      inset: 0;
+      transform-origin: 0 50%;
+      transform-style: preserve-3d;
+      transition: transform 1000ms cubic-bezier(0.45, 0.05, 0.25, 1);
+      cursor: pointer;
+    }
+
+    .book-leaf.is-cover { inset: -10px -10px -10px 0; transform: translateZ(3px); }
+    .book-leaf:nth-of-type(2) { transform: translateZ(1px); }
+    .book-leaf:nth-of-type(3) { transform: translateZ(2px); }
+
+    .book-face {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      backface-visibility: hidden;
+      border-radius: 0 5px 5px 0;
+      background: repeating-linear-gradient(transparent 0 29px, var(--line-color) 29px 30px) 0 34px, var(--paper);
+    }
+
+    .book-face.back {
+      transform: rotateY(180deg);
+      border-radius: 5px 0 0 5px;
+      box-shadow: inset -22px 0 24px -20px rgba(30, 30, 32, 0.35);
+    }
+
+    .is-cover .book-face {
+      display: grid;
+      place-items: center;
+      padding-left: 54px;
+      background: var(--marble) var(--cover);
+      border-radius: 0 10px 10px 0;
+    }
+
+    .is-cover .book-face:not(.back)::before {
+      content: '';
+      position: absolute;
       inset: 0 auto 0 0;
-      width: clamp(26px, 8vw, 116px);
+      width: 54px;
       background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px), var(--tape);
     }
 
-    .gate-main {
-      min-height: 100%;
-      padding: 72px 24px 72px calc(clamp(26px, 8vw, 116px) + 24px);
-      display: grid;
-      place-items: center;
+    .is-cover .book-face.back {
+      background: var(--paper-hover);
+      border: 10px solid var(--cover);
+      border-right: 0;
+      border-radius: 10px 0 0 10px;
     }
 
-    /* Paper label glued on the cover */
-    .gate-label {
-      width: min(100%, 560px);
-      padding: 10px;
+    .cover-label {
+      width: min(300px, 82%);
+      padding: 7px;
       background: var(--paper);
       border-radius: 3px;
       box-shadow: 0 1px 2px rgba(30, 30, 32, 0.4);
+      text-align: center;
     }
 
-    [data-theme="carbon"] .gate-label {
-      background: var(--paper-hover);
+    .cover-label > div {
+      padding: 22px 12px 14px;
+      border: 3px double var(--margin);
+    }
+
+    .cover-label span {
+      font-size: clamp(22px, 6vw, 28px);
+      white-space: nowrap;
+    }
+
+    .cover-label strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 64px;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .cover-label span,
+    .book-doodle {
+      font-family: var(--font-hand);
+      line-height: 1.3;
+    }
+
+    .book-doodle {
+      display: grid;
+      gap: 0;
+      padding: 87px 40px 0 56px;
+      font-size: 28px;
+      line-height: 30px;
+    }
+
+    .book-doodle span {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 60px;
+    }
+
+    /* Open */
+    .gate-screen.open .book-leaf { pointer-events: none; }
+    .gate-screen.open .is-cover { transform: rotateY(-180deg); }
+    .gate-screen.open .book-leaf:nth-of-type(3) { transform: rotateY(-180deg) translateZ(-1px); transition-delay: 380ms; }
+    .gate-screen.open .book-leaf:nth-of-type(2) { transform: rotateY(-180deg) translateZ(-2px); transition-delay: 620ms; }
+
+    @media (min-width: 1040px) {
+      .gate-screen.open .gate-book { transform: translateX(50%); }
+    }
+
+    .gate-screen.at-once .gate-book,
+    .gate-screen.at-once .book-leaf {
+      transition: none;
+    }
+
+    .gate-label {
+      width: 100%;
+      padding: 14px;
     }
 
     .gate-label-in {
@@ -3441,7 +3760,7 @@
 
     .gate-title {
       font-family: var(--font-display);
-      font-size: clamp(58px, 13vw, 92px);
+      font-size: clamp(48px, 12vw, 68px);
       font-weight: 700;
       letter-spacing: -0.03em;
       line-height: 0.95;
@@ -3529,6 +3848,7 @@
 
     .gate-theme-btn {
       position: absolute;
+      z-index: 2;
       top: 18px;
       right: 18px;
       display: inline-flex;
@@ -3547,11 +3867,6 @@
     }
 
     @media (max-width: 480px) {
-      .gate-main {
-        padding-right: 14px;
-        padding-left: 40px;
-      }
-
       .gate-line {
         grid-template-columns: 58px minmax(0, 1fr);
         gap: 6px;
@@ -3584,6 +3899,8 @@
       <span id="gateThemeLabel">Noche</span>
     </button>
     <div class="gate-main">
+     <div class="gate-book" id="gateBook">
+      <div class="book-page">
       <div class="gate-label">
         <div class="gate-label-in">
           <h1 class="gate-title">Folio</h1>
@@ -3614,6 +3931,23 @@
           <p class="gate-footer">Con el correo te llega un enlace para entrar. Tus notas son privadas: solo tú puedes verlas.</p>
         </div>
       </div>
+      </div>
+      <div class="book-leaf" aria-hidden="true">
+        <div class="book-face"></div>
+        <div class="book-face back">
+          <div class="book-doodle">
+            <span><i class="check-box on" data-pencil></i>Abrir el cuaderno</span>
+            <span><i class="check-box"></i>Escribir mi nombre</span>
+            <span><i class="check-box"></i>Empezar la primera hoja</span>
+          </div>
+        </div>
+      </div>
+      <div class="book-leaf" aria-hidden="true"><div class="book-face"></div><div class="book-face back"></div></div>
+      <div class="book-leaf is-cover" aria-hidden="true">
+        <div class="book-face"><div class="cover-label"><div><strong>Folio</strong><span>notas, tareas e ideas</span></div></div></div>
+        <div class="book-face back"></div>
+      </div>
+     </div>
     </div>
   </section>
 
@@ -3726,6 +4060,12 @@
                 <path d="M8 2.5v11A5.5 5.5 0 0 0 8 2.5z" fill="currentColor"/>
               </svg>
               <span id="themeLabel">Noche</span>
+            </button>
+            <button role="menuitem" id="bookBtn" title="Hojas que se pasan / una hoja libre (Alt+H)">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square">
+                <path d="M4.5 2h9v12h-9zM2.5 4.5h3M2.5 8h3M2.5 11.5h3"/>
+              </svg>
+              <span id="bookLabel">Hoja libre</span>
             </button>
             <button role="menuitem" id="gridBtn" title="Rayas / Cuadros (Alt+G)">
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square">
@@ -3854,7 +4194,8 @@
         </div>
 
         <div class="canvas-scroll">
-          <div class="canvas-inner">
+         <div class="notebook" id="notebook">
+          <div class="canvas-inner" id="sheet">
             <div class="dividers"><div class="cat-picker" id="catPicker" role="group" aria-label="Canal de la nota"></div></div>
             <div class="note-head-wrap">
               <span class="print-channel" id="noteBadge">Idea</span>
@@ -3889,7 +4230,14 @@
               <div class="backlinks-head">Vínculos</div>
               <div class="backlinks-list" id="backlinksList"></div>
             </div>
+            <div class="pager">
+              <button type="button" id="pagePrev" title="Hoja anterior (RePág)" aria-label="Hoja anterior">‹</button>
+              <span id="pageLabel" aria-live="polite">Hoja 1 de 1</span>
+              <button type="button" id="pageNext" title="Hoja siguiente (AvPág)" aria-label="Hoja siguiente">›</button>
+            </div>
           </div>
+          <div class="rings" aria-hidden="true"></div>
+         </div>
         </div>
 
         <div class="canvas-empty">
@@ -4210,6 +4558,10 @@
       const themeBtn = $('themeBtn');
       const themeLabel = $('themeLabel');
       const gridBtn = $('gridBtn');
+      const bookBtn = $('bookBtn');
+      const notebook = $('notebook');
+      const sheet = $('sheet');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const focusBtn = $('focusBtn');
       const authBtn = $('authBtn');
       const catModal = $('catModal');
@@ -4302,7 +4654,9 @@
               if (target) selectNote(target.id);
             },
             hydrateImages: el => hydrateMediaImages(el),
-            onKey: e => handleBodyKey(e)
+            onKey: e => handleBodyKey(e),
+            onView: change => followCaret(change),
+            ownsScroll: () => bookOn()
           })
         : $('bodyInput');
       const bodyPreview = $('bodyPreview');
@@ -5737,11 +6091,196 @@
         statusId.textContent = `Folio ${folio}`;
         updateCounters(note.body);
         autoResizeBody();
+        if (bookNote !== note.id) {
+          bookNote = note.id;
+          bookPage = 0;
+        }
+        layoutBook();
+      }
+
+      // ---------- Notebook: the note is cut into sheets that turn ----------
+      let bookNote = null;
+      let bookPage = 0;
+      let bookStarts = [0]; // where each sheet begins, in px of the whole text
+      let bookEnds = [Infinity];
+
+      function bookOn() {
+        return prefs.book !== false && Boolean(bookInputReady()) && !editorPane.classList.contains('mode-split') && !editorPane.classList.contains('no-note');
+      }
+
+      function bookInputReady() {
+        return bodyInput.isRich;
+      }
+
+      function bookScroller(root = sheet) {
+        return editorPane.classList.contains('mode-preview') ? root.querySelector('.preview-col') : root.querySelector('.body-textarea');
+      }
+
+      function bookContent(root = sheet) {
+        return editorPane.classList.contains('mode-preview') ? root.querySelector('.body-preview') : root.querySelector('.cm-content');
+      }
+
+      // Tops and bottoms of everything that must not be cut in two (reading mode)
+      function previewRows() {
+        const base = bodyPreview.getBoundingClientRect().top;
+        const rows = [];
+        const add = r => { if (r.height) rows.push([r.top - base, r.bottom - base]); };
+        bodyPreview.querySelectorAll('.note-fig, img, .check-box, hr').forEach(el => add(el.getBoundingClientRect()));
+        const walker = document.createTreeWalker(bodyPreview, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        while (walker.nextNode()) {
+          if (!walker.currentNode.data.trim()) continue;
+          range.selectNodeContents(walker.currentNode);
+          for (const r of range.getClientRects()) add(r);
+        }
+        return rows.sort((a, b) => a[0] - b[0]);
+      }
+
+      function layoutBook() {
+        const on = bookOn();
+        editorPane.classList.toggle('book', on);
+        if (!on) {
+          clearTurn();
+          sheet.classList.remove('later');
+          [bookContent(), bodyPreview, sheet.querySelector('.cm-content')].forEach(el => { if (el) el.style.clipPath = ''; });
+          return;
+        }
+        const scroller = bookScroller();
+        if (!scroller.clientWidth) return;
+        const reading = editorPane.classList.contains('mode-preview');
+        const line = parseFloat(getComputedStyle(bodyInput).lineHeight) || 30;
+        const room = later => {
+          sheet.classList.toggle('later', later);
+          return Math.max(1, Math.floor((scroller.clientHeight + 6) / line)) * line;
+        };
+        const first = room(false);
+        const rest = room(true);
+        const rows = reading ? previewRows() : null;
+        const total = reading ? bodyPreview.scrollHeight : bodyInput.textHeight();
+
+        bookStarts = [0];
+        bookEnds = [];
+        for (let at = 0; bookStarts.length < 2000;) {
+          const limit = at + (at ? rest : first);
+          if (limit >= total - 2) {
+            bookEnds.push(limit);
+            break;
+          }
+          let next = limit;
+          if (rows) {
+            for (const [top, bottom] of rows) if (top < next - 1 && bottom > next + 1 && top > at + 1) next = top;
+            // a row pushed down can uncover an earlier one that it crosses
+            for (const [top, bottom] of rows) if (top < next - 1 && bottom > next + 1 && top > at + 1) next = top;
+          } else {
+            next = bodyInput.breakBefore(at, limit);
+          }
+          bookEnds.push(next);
+          bookStarts.push(next);
+          at = next;
+        }
+        showPage(Math.min(bookPage, bookStarts.length - 1));
+      }
+
+      function placePage(root, page) {
+        root.classList.toggle('later', page > 0);
+        bookContent(root).style.clipPath = `inset(${bookStarts[page]}px -60px calc(100% - ${bookEnds[page]}px) -60px)`;
+        bookScroller(root).scrollTop = bookStarts[page];
+      }
+
+      function showPage(page) {
+        bookPage = page;
+        placePage(sheet, page);
+        const count = bookStarts.length;
+        $('pageLabel').textContent = `Hoja ${page + 1} de ${count}`;
+        $('pagePrev').disabled = page === 0;
+        $('pageNext').disabled = page >= count - 1;
+      }
+
+      let turnTimer = 0;
+      function clearTurn() {
+        clearTimeout(turnTimer);
+        notebook.querySelectorAll('.turn').forEach(el => el.remove());
+      }
+
+      // A picture of the sheet as it looks on a given page
+      function copySheet(page, cls) {
+        const turn = document.createElement('div');
+        turn.className = `turn ${cls}`;
+        turn.inert = true;
+        turn.setAttribute('aria-hidden', 'true');
+        const copy = sheet.cloneNode(true);
+        copy.querySelectorAll('.dividers, .cm-cursorLayer, .cm-selectionLayer, .wiki-suggest').forEach(el => el.remove());
+        copy.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+        copy.querySelector('.title-input').value = titleInput.value;
+        copy.querySelector('.pager span').textContent = `Hoja ${page + 1} de ${bookStarts.length}`;
+        [copy, ...copy.querySelectorAll('[id]')].forEach(el => el.removeAttribute('id'));
+        const back = document.createElement('div');
+        back.className = 'turn-back';
+        turn.append(copy, back);
+        notebook.append(turn);
+        placePage(copy, page);
+        return turn;
+      }
+
+      function goToPage(page) {
+        page = Math.max(0, Math.min(page, bookStarts.length - 1));
+        const from = bookPage;
+        if (page === from) return showPage(page);
+        clearTurn();
+        if (!reducedMotion.matches && from < bookStarts.length) {
+          if (page > from) {
+            copySheet(from, 'forward');
+          } else {
+            copySheet(from, 'still');
+            copySheet(page, 'backward');
+          }
+          turnTimer = setTimeout(clearTurn, 640);
+        }
+        showPage(page);
+      }
+
+      function turnPage(step) {
+        const page = bookPage + step;
+        if (page < 0 || page >= bookStarts.length) return;
+        goToPage(page);
+        // Keep writing on the sheet that is now in view
+        if (document.activeElement === bodyInput) bodyInput.caretTo(bookStarts[page]);
+      }
+
+      function toggleBook() {
+        prefs.book = prefs.book === false;
+        savePrefs();
+        applyPrefs();
+      }
+
+      let followFrame = 0;
+      let followMoved = false;
+      function followCaret(moved) {
+        followMoved = followMoved || moved;
+        if (followFrame) return;
+        followFrame = requestAnimationFrame(() => {
+          followFrame = 0;
+          const toCaret = followMoved;
+          followMoved = false;
+          if (!editorPane.classList.contains('book') || !editorPane.classList.contains('mode-edit')) return;
+          const page = bookPage;
+          layoutBook();
+          if (!toCaret || document.activeElement !== bodyInput) return;
+          const y = bodyInput.caretTop() + 4;
+          let target = 0;
+          while (target < bookStarts.length - 1 && bookStarts[target + 1] <= y) target++;
+          bookPage = Math.min(page, bookStarts.length - 1);
+          if (target !== bookPage) goToPage(target);
+        });
       }
 
       function autoResizeBody() {
+        // Later sheets show a smaller title: measure it as on the first one
+        const later = sheet.classList.contains('later');
+        sheet.classList.remove('later');
         titleInput.style.height = 'auto';
         if (titleInput.scrollHeight) titleInput.style.height = titleInput.scrollHeight + 'px';
+        sheet.classList.toggle('later', later);
         if (bodyInput.isRich) return; // grows by itself
         bodyInput.style.height = 'auto';
         bodyInput.style.height = Math.max(260, bodyInput.scrollHeight) + 'px';
@@ -6044,6 +6583,7 @@
           { group: 'Acción', label: 'Alternar Vista / Editar', meta: 'Alt+V', run: () => setViewMode(viewMode === 'preview' ? 'edit' : 'preview') },
           { group: 'Acción', label: 'Modo Foco', meta: 'Alt+F', run: () => toggleFocus() },
           { group: 'Acción', label: 'Papel de rayas / cuadros', meta: 'Alt+G', run: () => toggleGrid() },
+          { group: 'Acción', label: 'Modo cuaderno / hoja libre', meta: 'Alt+H', run: () => toggleBook() },
           { group: 'Acción', label: 'Fijar / Desfijar nota activa', meta: 'Alt+P', run: () => { if (activeId) togglePin(activeId); } },
           { group: 'Acción', label: 'Duplicar nota activa', meta: '', run: () => duplicateActiveNote() },
           { group: 'Acción', label: 'Exportar nota como .MD', meta: '.MD', run: () => exportNoteMd() },
@@ -6460,6 +7000,8 @@
         fmtToggleBtn.setAttribute('aria-expanded', String(!!prefs.formatBar));
         editorPane.classList.toggle('grid-on', !!prefs.grid);
         gridBtn.classList.toggle('active', !!prefs.grid);
+        $('bookLabel').textContent = prefs.book === false ? 'Modo cuaderno' : 'Hoja libre';
+        layoutBook();
         app.classList.toggle('focus-mode', !!prefs.focus);
         focusBtn.classList.toggle('active', !!prefs.focus);
       }
@@ -6508,7 +7050,33 @@
 
       cmdTriggerBtn.addEventListener('click', openCmdPalette);
       themeBtn.addEventListener('click', toggleTheme);
+      $('pagePrev').addEventListener('mousedown', e => e.preventDefault());
+      $('pageNext').addEventListener('mousedown', e => e.preventDefault());
+      $('pagePrev').addEventListener('click', () => turnPage(-1));
+      $('pageNext').addEventListener('click', () => turnPage(1));
+      // The browser may scroll the sheet by itself (find, focus): put it back in place
+      sheet.addEventListener('scroll', (e) => {
+        if (e.target === bookScroller() && editorPane.classList.contains('book') && Math.abs(e.target.scrollTop - bookStarts[bookPage]) > 1) {
+          e.target.scrollTop = bookStarts[bookPage];
+        }
+      }, true);
+      let swipe = null;
+      sheet.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        swipe = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+      }, { passive: true });
+      sheet.addEventListener('touchend', (e) => {
+        if (!swipe || !bookOn() || Date.now() - swipe.at > 600) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - swipe.x;
+        if (Math.abs(dx) > 60 && Math.abs(t.clientY - swipe.y) < 40) turnPage(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      const bookResize = new ResizeObserver(() => requestAnimationFrame(layoutBook));
+      [notebook, bodyPreview, mediaDock, sheet.querySelector('.note-head-wrap')].forEach(el => bookResize.observe(el));
+      document.fonts?.ready.then(layoutBook);
+
       gridBtn.addEventListener('click', toggleGrid);
+      bookBtn.addEventListener('click', toggleBook);
       focusBtn.addEventListener('click', toggleFocus);
 
       helpBtn.addEventListener('click', openHelp);
@@ -6938,6 +7506,11 @@
 
       // Smart List / Checklist Enter continuation + Wiki Autocomplete + Tab
       function handleBodyKey(e) {
+        if ((e.key === 'PageDown' || e.key === 'PageUp') && bookOn()) {
+          e.preventDefault();
+          turnPage(e.key === 'PageDown' ? 1 : -1);
+          return;
+        }
         if (wikiState) {
           if (e.key === 'ArrowDown') {
             e.preventDefault();
@@ -7165,6 +7738,12 @@
           return;
         }
 
+        if (!typing && (e.key === 'PageDown' || e.key === 'PageUp') && bookOn()) {
+          e.preventDefault();
+          turnPage(e.key === 'PageDown' ? 1 : -1);
+          return;
+        }
+
         if (!typing && e.key === '/') {
           e.preventDefault();
           searchInput.focus();
@@ -7196,6 +7775,9 @@
           } else if (k === 'f') {
             e.preventDefault();
             toggleFocus();
+          } else if (k === 'h') {
+            e.preventDefault();
+            toggleBook();
           } else if (k === 'g') {
             e.preventDefault();
             toggleGrid();
@@ -7215,15 +7797,32 @@
         gateScreen.classList.remove('hidden');
         setAuthMessage(gateMsg, '');
         applyPrefs();
+        clearTimeout(gateTimer);
+        if (reducedMotion.matches) openGateBook(true);
+        else if (!gateScreen.classList.contains('open')) gateTimer = setTimeout(openGateBook, 900);
       }
+
+      let gateTimer = 0;
+      function openGateBook(atOnce = false) {
+        clearTimeout(gateTimer);
+        gateScreen.classList.toggle('at-once', atOnce === true);
+        gateScreen.classList.add('open');
+      }
+
+      gateScreen.querySelector('[data-pencil]').innerHTML = PENCIL_CHECK;
+      $('gateBook').addEventListener('click', () => openGateBook());
+      // Reached with the keyboard while still closed: show the form right away
+      $('gateBook').addEventListener('focusin', () => {
+        if (!gateScreen.classList.contains('open')) openGateBook(true);
+      });
 
       function hideGateScreen() {
         gateScreen.classList.add('hidden');
       }
 
       // Split-Viewport Intro Controller (skippable)
-      // First visit: sheets gather into a pad, then the curtain opens (~1.8s).
-      // Later visits: the curtain opens as soon as the cached notes are on screen (~0.4s).
+      // First visit: sheets gather into a pad, then the cover opens (~2s).
+      // Later visits: the cover opens as soon as the cached notes are on screen (~0.4s).
       const INTRO_SEEN_KEY = 'folio_intro_seen';
       const INTRO_MIN_MS = 1250;
       const INTRO_MAX_MS = 1600;
@@ -7279,7 +7878,7 @@
         introLater(() => {
           setIntroClass('done', true);
           showPendingWelcome();
-        }, fast ? 400 : 550);
+        }, fast ? 400 : 700);
       }
 
       // Drop the curtain without animating (the login screen takes over)

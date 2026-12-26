@@ -269,7 +269,7 @@ function mount(textarea, opts) {
       'aria-label': 'Texto de la nota', spellcheck: 'true', autocorrect: 'on', autocapitalize: 'sentences', lang: 'es'
     }),
     Prec.highest(keymap.of([
-      ...['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape'].map(appKey),
+      ...['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape', 'PageDown', 'PageUp'].map(appKey),
       { key: 'Home', mac: 'Cmd-ArrowLeft', run: atTextStart },
       { key: 'Home', run: atTextStart },
       { key: 'Backspace', run: v => erase(v, -1) },
@@ -298,7 +298,10 @@ function mount(textarea, opts) {
         return false;
       }
     }),
+    // In notebook mode the app moves the sheet, not the editor
+    EditorView.scrollHandler.of(() => opts.ownsScroll()),
     EditorView.updateListener.of(u => {
+      if (u.docChanged || u.selectionSet || u.geometryChanged) opts.onView(u.docChanged || u.selectionSet);
       if (u.docChanged && u.transactions.some(tr => tr.docChanged && !tr.annotation(silent))) {
         view.contentDOM.dispatchEvent(new Event('input'));
       }
@@ -345,6 +348,31 @@ function mount(textarea, opts) {
       value(a, b) {
         const max = view.state.doc.length;
         view.dispatch({ selection: { anchor: Math.min(a, max), head: Math.min(b, max) }, scrollIntoView: true });
+      }
+    },
+    // Measures for cutting the text into sheets, in px from its top
+    textHeight: { value: () => view.lineBlockAt(view.state.doc.length).bottom },
+    caretTop: {
+      value() {
+        const { head, assoc } = view.state.selection.main;
+        const at = view.coordsAtPos(head, assoc || 1);
+        return at ? (at.top + at.bottom) / 2 - view.documentTop - 4 : view.lineBlockAt(head).top;
+      }
+    },
+    caretTo: {
+      value(top) {
+        const block = view.lineBlockAtHeight(top + 4);
+        const box = view.contentDOM.getBoundingClientRect();
+        const pos = view.posAtCoords({ x: box.left + 2, y: view.documentTop + top + 12 }, false) ?? block.from;
+        view.dispatch({ selection: { anchor: Math.max(block.from, Math.min(pos, block.to)), assoc: 1 } });
+      }
+    },
+    // Text can be cut between any two rows; a line with an image moves whole
+    breakBefore: {
+      value(from, limit) {
+        const block = view.lineBlockAtHeight(limit - 1);
+        const whole = block.bottom > limit + 1 && block.top > from && view.state.doc.sliceString(block.from, block.to).includes('![[');
+        return whole ? block.top : limit;
       }
     },
     // Each note gets its own undo history
