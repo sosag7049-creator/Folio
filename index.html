@@ -4,35 +4,36 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Folio</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231B2050'/%3E%3Cpath d='M7 5h18v16l-6 6H7z' fill='%23fff'/%3E%3Cpath d='M25 21h-6v6z' fill='%23F5B62E'/%3E%3Cpath d='M12 5v22' stroke='%23E5484D' stroke-width='3'/%3E%3Cpath d='M13.5 10.5H22M13.5 16.5H20' stroke='%233F6BDB' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232B2B2E'/%3E%3Cpath d='M7 5h18v16l-6 6H7z' fill='%23fff'/%3E%3Cpath d='M25 21h-6v6z' fill='%23F5B62E'/%3E%3Cpath d='M12 5v22' stroke='%23E5484D' stroke-width='3'/%3E%3Cpath d='M13.5 10.5H22M13.5 16.5H20' stroke='%232B2B2E' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Solway:wght@500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <style>
-    /* Notebook system: fountain-pen ink, ruled sheets with a red margin,
+    /* Notebook system: graphite ink, ruled sheets with a red margin,
        and a desk that takes the color of the open note's channel */
     :root {
-      --desk: #E8ECF7;
+      --desk: #EBEBE9;
       --paper: #FFFFFF;
-      --paper-sub: #F0F3FB;
-      --paper-hover: #DCE3F4;
-      --ink: #1B2050;
-      --ink-muted: #525984;
-      --ink-faint: #6C739D;
-      --border: #C0C9E2;
-      --rule: #DAE0F0;
-      --line-color: #D3DEF5;
+      --paper-sub: #F5F5F3;
+      --paper-hover: #DEDEDB;
+      --ink: #2B2B2E;
+      --ink-muted: #5C5B59;
+      --ink-faint: #73726F;
+      --border: #C9C8C4;
+      --rule: #E0DFDC;
+      --line-color: #DDDCD8;
       --margin: #E5484D;
       --field-base: #FFFFFF;
       --field-mix: 88%;
       --cover: #F5B62E;
 
-      --code-bg: #1B2050;
-      --code-fg: #F0F3FB;
+      --code-bg: #2B2B2E;
+      --code-fg: #F5F5F3;
 
       --c-mango: #F5B62E;
-      --c-blue: #3F6BDB;
+      --c-link: #1C7F5E;
+      --on-link: #FFFFFF;
       --c-green: #3DB58E;
       --c-pink: #F290B4;
       --c-yellow: #FFE270;
@@ -60,21 +61,23 @@
 
     /* Night theme (stored as "carbon") */
     [data-theme="carbon"] {
-      --desk: #12152F;
-      --paper: #1D2145;
-      --paper-sub: #252A54;
-      --paper-hover: #313867;
-      --ink: #EEF0FF;
-      --ink-muted: #AEB4DB;
-      --ink-faint: #8D94C0;
-      --border: #3F467A;
-      --rule: #2C325F;
-      --line-color: #2D3464;
+      --desk: #1A1A1C;
+      --paper: #29292C;
+      --paper-sub: #333337;
+      --paper-hover: #434348;
+      --ink: #F4F3F0;
+      --ink-muted: #BBB9B4;
+      --ink-faint: #9B9994;
+      --border: #525257;
+      --rule: #3A3A3E;
+      --line-color: #3B3B3F;
       --margin: #FF6B72;
-      --field-base: #12152F;
+      --field-base: #1A1A1C;
       --field-mix: 42%;
-      --cover: #12152F;
-      --code-bg: #12152F;
+      --cover: #1A1A1C;
+      --code-bg: #1A1A1C;
+      --c-link: #5CC7A3;
+      --on-link: #1A1A1C;
     }
 
     /* Typography & Size Presets */
@@ -117,7 +120,7 @@
 
     ::selection {
       background: var(--c-yellow);
-      color: #1B2050;
+      color: #2B2B2E;
     }
 
     button, input, textarea, select {
@@ -136,7 +139,7 @@
     button:focus-visible,
     input:focus-visible,
     textarea:focus-visible {
-      outline: 2px solid var(--c-blue);
+      outline: 2px solid var(--c-link);
       outline-offset: -2px;
       border-radius: 4px;
     }
@@ -223,7 +226,7 @@
     .folio-mark {
       display: block;
       flex-shrink: 0;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231B2050'/%3E%3Cpath d='M7 5h18v16l-6 6H7z' fill='%23fff'/%3E%3Cpath d='M25 21h-6v6z' fill='%23F5B62E'/%3E%3Cpath d='M12 5v22' stroke='%23E5484D' stroke-width='3'/%3E%3Cpath d='M13.5 10.5H22M13.5 16.5H20' stroke='%233F6BDB' stroke-width='3'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232B2B2E'/%3E%3Cpath d='M7 5h18v16l-6 6H7z' fill='%23fff'/%3E%3Cpath d='M25 21h-6v6z' fill='%23F5B62E'/%3E%3Cpath d='M12 5v22' stroke='%23E5484D' stroke-width='3'/%3E%3Cpath d='M13.5 10.5H22M13.5 16.5H20' stroke='%232B2B2E' stroke-width='3'/%3E%3C/svg%3E");
       background-size: contain;
       background-position: center;
       background-repeat: no-repeat;
@@ -257,7 +260,7 @@
     }
 
     .led.syncing {
-      background: var(--c-blue);
+      background: var(--c-link);
     }
 
     .led.cloud {
@@ -308,9 +311,9 @@
     }
 
     .auth-btn-primary:hover {
-      background: var(--c-blue);
-      color: #FFFFFF;
-      border-color: var(--c-blue);
+      background: var(--c-link);
+      color: var(--on-link);
+      border-color: var(--c-link);
     }
 
     .auth-btn-secondary {
@@ -325,8 +328,8 @@
 
     .auth-btn-danger:hover {
       background: var(--c-pink);
-      color: #1B2050;
-      border-color: #1B2050;
+      color: #2B2B2E;
+      border-color: #2B2B2E;
     }
 
     .auth-divider {
@@ -376,8 +379,8 @@
     }
 
     .auth-email-submit:hover {
-      background: var(--c-blue);
-      color: #FFFFFF;
+      background: var(--c-link);
+      color: var(--on-link);
     }
 
     .auth-card-info {
@@ -418,14 +421,14 @@
 
     .auth-msg.ok {
       background: var(--c-green);
-      color: #1B2050;
-      border-color: #1B2050;
+      color: #2B2B2E;
+      border-color: #2B2B2E;
     }
 
     .auth-msg.err {
       background: var(--c-pink);
-      color: #1B2050;
-      border-color: #1B2050;
+      color: #2B2B2E;
+      border-color: #2B2B2E;
     }
 
     /* First Sign-In Welcome Card */
@@ -506,9 +509,9 @@
     }
 
     .auth-btn-orange:hover {
-      background: var(--c-blue);
-      color: #FFFFFF;
-      border-color: var(--c-blue);
+      background: var(--c-link);
+      color: var(--on-link);
+      border-color: var(--c-link);
     }
 
     .tool-btn.auth-signed {
@@ -530,8 +533,8 @@
     }
 
     .btn-new:hover {
-      background: var(--c-blue);
-      color: #FFFFFF;
+      background: var(--c-link);
+      color: var(--on-link);
     }
 
     .search-cell {
@@ -549,7 +552,7 @@
     }
 
     .search-cell:focus-within {
-      border-color: var(--c-blue);
+      border-color: var(--c-link);
     }
 
     .search-cell svg {
@@ -787,9 +790,9 @@
     }
 
     .tag-chip.active {
-      background: var(--c-blue);
-      color: #FFFFFF;
-      border-color: var(--c-blue);
+      background: var(--c-link);
+      color: var(--on-link);
+      border-color: var(--c-link);
     }
 
     .index-meta {
@@ -1211,7 +1214,7 @@
 
     .cat-custom-del:hover {
       background: var(--c-pink);
-      color: #1B2050;
+      color: #2B2B2E;
     }
 
     .editor-actions {
@@ -1263,7 +1266,7 @@
       background: var(--paper);
       border: 1px solid var(--border);
       border-radius: 10px;
-      box-shadow: 0 10px 28px rgba(27, 32, 80, 0.2);
+      box-shadow: 0 10px 28px rgba(30, 30, 32, 0.2);
     }
 
     .more-menu button {
@@ -1337,7 +1340,7 @@
 
     .fmt-btn.hl-btn:hover {
       background: var(--c-yellow);
-      color: #1B2050;
+      color: #2B2B2E;
     }
 
     .typo-switch {
@@ -1771,7 +1774,7 @@
 
     .body-preview mark {
       background: var(--c-yellow);
-      color: #1B2050;
+      color: #2B2B2E;
       padding: 0 4px;
       border-radius: 3px;
     }
@@ -1924,18 +1927,18 @@
     }
 
     .fig-btn.active {
-      background: var(--c-blue);
-      color: #FFFFFF;
+      background: var(--c-link);
+      color: var(--on-link);
     }
 
     .fig-btn.bg-active {
       background: var(--c-mango);
-      color: #1B2050;
+      color: #2B2B2E;
     }
 
     .fig-btn.del:hover {
       background: var(--c-pink);
-      color: #1B2050;
+      color: #2B2B2E;
     }
 
     /* Visual Media Dock inside EDITAR mode */
@@ -2029,7 +2032,7 @@
       inset: 8px;
       z-index: 40;
       background: var(--paper);
-      border: 2px dashed var(--c-blue);
+      border: 2px dashed var(--c-link);
       align-items: center;
       justify-content: center;
       flex-direction: column;
@@ -2058,7 +2061,7 @@
       color: var(--ink);
       background: transparent;
       border: none;
-      border-bottom: 2px solid var(--c-blue);
+      border-bottom: 2px solid var(--c-link);
       transition: background-color var(--t), color var(--t), border-color var(--t);
     }
 
@@ -2069,8 +2072,8 @@
     }
 
     .wiki-link:hover {
-      background: var(--c-blue);
-      color: #FFFFFF;
+      background: var(--c-link);
+      color: var(--on-link);
     }
 
     .wiki-link.missing {
@@ -2080,7 +2083,7 @@
 
     .wiki-link.missing:hover {
       background: var(--c-yellow);
-      color: #1B2050;
+      color: #2B2B2E;
     }
 
     .wiki-dot {
@@ -2136,7 +2139,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
-      box-shadow: 0 8px 22px rgba(27, 32, 80, 0.16);
+      box-shadow: 0 8px 22px rgba(30, 30, 32, 0.16);
     }
 
     .wiki-suggest.open {
@@ -2248,7 +2251,7 @@
       gap: 16px;
       font-family: var(--font-sans);
       font-size: 16px;
-      color: #1B2050;
+      color: #2B2B2E;
     }
 
     [data-theme="carbon"] .canvas-empty {
@@ -2340,7 +2343,7 @@
     .toast-action {
       padding: 4px 10px;
       background: var(--c-green);
-      color: #1B2050;
+      color: #2B2B2E;
       font-weight: 600;
       font-size: 14px;
       transition: background-color var(--t);
@@ -2357,7 +2360,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(18, 21, 47, 0.5);
+      background: rgba(26, 26, 28, 0.5);
       display: none;
       align-items: flex-start;
       justify-content: center;
@@ -2859,7 +2862,7 @@
 
       html, body, [data-theme="carbon"] {
         background: #FFFFFF !important;
-        color: #1B2050 !important;
+        color: #2B2B2E !important;
         height: auto !important;
         overflow: visible !important;
       }
@@ -2902,7 +2905,7 @@
       }
 
       .note-header-rule {
-        color: #525984 !important;
+        color: #5C5B59 !important;
         margin-bottom: 14px !important;
       }
 
@@ -2912,7 +2915,7 @@
       }
 
       .title-input {
-        color: #1B2050 !important;
+        color: #2B2B2E !important;
         font-size: 28pt !important;
         margin-bottom: 10px !important;
       }
@@ -2923,33 +2926,33 @@
       }
 
       .note-tag-pill {
-        background: #F0F3FB !important;
-        color: #1B2050 !important;
-        border-color: #1B2050 !important;
+        background: #F5F5F3 !important;
+        color: #2B2B2E !important;
+        border-color: #2B2B2E !important;
       }
 
       .body-preview {
         display: block !important;
-        color: #1B2050 !important;
+        color: #2B2B2E !important;
         font-size: 11pt !important;
         line-height: 1.6 !important;
       }
 
       .body-preview pre {
-        background: #F0F3FB !important;
-        color: #1B2050 !important;
-        border: 1px solid #1B2050 !important;
+        background: #F5F5F3 !important;
+        color: #2B2B2E !important;
+        border: 1px solid #2B2B2E !important;
       }
 
       .body-preview code {
-        background: #F0F3FB !important;
-        border-color: #C0C9E2 !important;
-        color: #1B2050 !important;
+        background: #F5F5F3 !important;
+        border-color: #C9C8C4 !important;
+        color: #2B2B2E !important;
       }
 
       .backlinks-panel.visible {
         display: block !important;
-        border-top: 1px solid #C0C9E2 !important;
+        border-top: 1px solid #C9C8C4 !important;
         margin-top: 24px !important;
         padding-top: 12px !important;
         background: transparent !important;
@@ -2957,8 +2960,8 @@
 
       .backlink-chip {
         background: #FFFFFF !important;
-        color: #1B2050 !important;
-        border-color: #1B2050 !important;
+        color: #2B2B2E !important;
+        border-color: #2B2B2E !important;
       }
 
       .intro-curtain,
@@ -3067,7 +3070,7 @@
 
     .intro-sheet:nth-child(1) { --tab: var(--c-yellow); --tab-y: 62px; --delay: 0ms;   --to-x: 9px;  --to-y: 9px;  --from: translate(30vw, -16vh) rotate(-16deg) scale(1.1); }
     .intro-sheet:nth-child(2) { --tab: var(--c-green);   --tab-y: 46px; --delay: 60ms;  --to-x: 6px;  --to-y: 6px;  --from: translate(-27vw, 42vh) rotate(14deg) scale(1.1); }
-    .intro-sheet:nth-child(3) { --tab: var(--c-blue);  --tab-y: 30px; --delay: 120ms; --to-x: 3px;  --to-y: 3px;  --from: translate(31vw, 32vh) rotate(10deg) scale(1.35); }
+    .intro-sheet:nth-child(3) { --tab: #8B5AA8;  --tab-y: 30px; --delay: 120ms; --to-x: 3px;  --to-y: 3px;  --from: translate(31vw, 32vh) rotate(10deg) scale(1.35); }
     .intro-sheet:nth-child(4) { --tab: var(--c-mango); --tab-y: 14px; --delay: 180ms; --to-x: 0px;  --to-y: 0px;  --from: translate(-31vw, -6vh) rotate(-9deg) scale(1.35); }
 
     .intro-word {
@@ -3372,7 +3375,7 @@
     .demo-badge {
       display: block;
       padding: 0.25em 1.1em;
-      color: #1B2050;
+      color: #2B2B2E;
       font-family: var(--font-sans);
       font-size: 0.78em;
       font-weight: 600;
@@ -3416,7 +3419,7 @@
       width: 0.28em;
       height: 0.55em;
       margin-top: -0.12em;
-      border: solid #1B2050;
+      border: solid #2B2B2E;
       border-width: 0 0.13em 0.13em 0;
       transform: rotate(45deg);
       opacity: 0;
@@ -3454,7 +3457,7 @@
 
     .demo-text mark.on {
       background-size: 100% 100%;
-      color: #1B2050;
+      color: #2B2B2E;
     }
 
     .demo-link {
@@ -3473,13 +3476,13 @@
 
     .demo-link.on {
       background: transparent;
-      border-bottom-color: var(--c-blue);
+      border-bottom-color: var(--c-link);
     }
 
     /* The connector runs from the link, past the sheet edge, to the second note */
     .demo-link::after,
     .demo-line {
-      background: var(--c-blue);
+      background: var(--c-link);
       width: 2px;
       transform: scaleY(0);
       transform-origin: top;
@@ -3529,7 +3532,7 @@
     .demo-back b {
       font-weight: 600;
       color: var(--ink);
-      border-bottom: 2px solid var(--c-blue);
+      border-bottom: 2px solid var(--c-link);
     }
 
     .demo-off {
@@ -3583,9 +3586,9 @@
     }
 
     .gate-google-btn:hover {
-      background: var(--c-blue);
-      color: #FFFFFF;
-      border-color: var(--c-blue);
+      background: var(--c-link);
+      color: var(--on-link);
+      border-color: var(--c-link);
     }
 
     .gate-alt-toggle {
@@ -3729,7 +3732,7 @@
           </div>
           <div class="demo-line" data-demo="line"></div>
           <div class="demo-sheet demo-linked" data-demo="linked">
-            <span class="demo-badge" style="background:#B3BDD6;">Borrador</span>
+            <span class="demo-badge" style="background:#BEBCB6;">Borrador</span>
             <div class="demo-title">Ideas de portada</div>
             <div class="demo-back">Vínculo <b>Lanzar mi web</b></div>
           </div>
@@ -4245,27 +4248,27 @@
       const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
       const BASE_CATEGORIES = [
-        { id: 'idea',     label: 'IDEA',     short: 'IDE', bg: '#F5B62E', fg: '#1B2050' },
-        { id: 'sistema',  label: 'SISTEMA',  short: 'SIS', bg: '#3F6BDB', fg: '#FFFFFF' },
-        { id: 'tarea',    label: 'TAREA',    short: 'TAR', bg: '#3DB58E', fg: '#1B2050' },
-        { id: 'cita',     label: 'CITA',     short: 'CIT', bg: '#F290B4', fg: '#1B2050' },
-        { id: 'borrador', label: 'BORRADOR', short: 'BOR', bg: '#B3BDD6', fg: '#1B2050' }
+        { id: 'idea',     label: 'IDEA',     short: 'IDE', bg: '#F5B62E', fg: '#2B2B2E' },
+        { id: 'sistema',  label: 'SISTEMA',  short: 'SIS', bg: '#8B5AA8', fg: '#FFFFFF' },
+        { id: 'tarea',    label: 'TAREA',    short: 'TAR', bg: '#3DB58E', fg: '#2B2B2E' },
+        { id: 'cita',     label: 'CITA',     short: 'CIT', bg: '#F290B4', fg: '#2B2B2E' },
+        { id: 'borrador', label: 'BORRADOR', short: 'BOR', bg: '#BEBCB6', fg: '#2B2B2E' }
       ];
 
-      const PRESET_SWATCHES = ['#E5484D', '#F2825B', '#C9CF45', '#58C4C9', '#8F79E0', '#B5835A', '#6E7691', '#1B2050'];
+      const PRESET_SWATCHES = ['#E5484D', '#F2825B', '#C9CF45', '#6B9A4B', '#8F79E0', '#B5835A', '#7A7975', '#2B2B2E'];
 
       let customCategories = [];
       let CATEGORIES = [...BASE_CATEGORIES];
       let CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 
       function contrastInk(hex) {
-        const clean = String(hex || '#1B2050').replace('#', '');
+        const clean = String(hex || '#2B2B2E').replace('#', '');
         const r = parseInt(clean.slice(0, 2), 16) / 255;
         const g = parseInt(clean.slice(2, 4), 16) / 255;
         const b = parseInt(clean.slice(4, 6), 16) / 255;
         const lin = v => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
         const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-        return lum > 0.32 ? '#1B2050' : '#FFFFFF';
+        return lum > 0.32 ? '#2B2B2E' : '#FFFFFF';
       }
 
       function rebuildCategories() {
@@ -6003,7 +6006,7 @@
             html += `
               <div class="check-row ${done ? 'done' : ''}" data-line="${idx}">
                 <span class="check-box">
-                  ${done ? '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="#1B2050" stroke-width="2.2" stroke-linecap="square"><path d="M3 8.5L6.5 12L13 4.5"/></svg>' : ''}
+                  ${done ? '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="#2B2B2E" stroke-width="2.2" stroke-linecap="square"><path d="M3 8.5L6.5 12L13 4.5"/></svg>' : ''}
                 </span>
                 <span class="check-text">${formatInline(checkMatch[2])}</span>
               </div>

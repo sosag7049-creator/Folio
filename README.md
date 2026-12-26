@@ -1,6 +1,6 @@
 # FOLIO
 
-Bloc de notas de un solo archivo (`index.html`) con aspecto de cuaderno: tinta azul, hojas rayadas con margen rojo y fichas con pestañas de color.
+Bloc de notas de un solo archivo (`index.html`) con aspecto de cuaderno: tinta grafito, hojas rayadas con margen rojo y fichas con pestañas de color.
 
 **Demo en vivo:** https://folio-weebapp.pages.dev
 
@@ -25,4 +25,4 @@ npx serve .
 
 ## Publicación
 
-La web está en Cloudflare Pages (proyecto `folio-weebapp`) y se publica a mano subiendo `index.html`. El flujo `.github/workflows/publicar.yml` puede hacerlo solo, pero está desactivado: para usarlo hay que activarlo en Actions y guardar los secretos `CLOUDFLARE_API_TOKEN` (permiso *Cloudflare Pages: Edit*) y `CLOUDFLARE_ACCOUNT_ID`.
+La web está en Cloudflare Pages (proyecto `folio-weebapp`) y se publica sola cuando un cambio llega a `main`. Las demás ramas generan una vista previa.
