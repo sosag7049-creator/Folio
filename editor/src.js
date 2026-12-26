@@ -103,6 +103,8 @@ function scan(state, opts) {
       lineClass(line, `fx-item${done ? ' fx-done' : ''}`);
       start = m[0].length;
       hide(line.from + m[1].length, line.from + start, new CheckWidget(done));
+      const due = opts.taskDate?.(text.slice(start), done);
+      if (due) deco.push(Decoration.mark({ class: due.cls, inclusive: false }).range(line.from + start + due.from, line.from + start + due.to));
     } else if ((m = /^(\s*)[-*]\s+/.exec(text))) {
       lineClass(line, 'fx-item');
       start = m[0].length;

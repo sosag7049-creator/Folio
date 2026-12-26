@@ -2589,6 +2589,256 @@
     }
 
     /* =========================================
+       CALENDAR: one more sheet of the notebook
+    ========================================= */
+    .cal-entry {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 2px 12px 8px;
+      padding: 9px 12px;
+      border-radius: 4px;
+      background: var(--paper);
+      font-size: 14px;
+      text-align: left;
+      transition: background-color var(--t);
+    }
+
+    .cal-entry:hover { background: var(--paper-sub); }
+    .cal-entry b { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+    .cal-entry.active b { background: var(--pencil-line) center bottom / 100% 6px no-repeat; }
+    .cal-entry span { margin-left: auto; color: var(--ink-muted); }
+
+    .cal-late { color: color-mix(in oklab, var(--margin) 72%, var(--ink)); font-weight: 600; }
+
+    .editor-pane:not(.cal-open) .cal-sheet,
+    .editor-pane.cal-open #sheet,
+    .editor-pane.cal-open .format-bar,
+    .app.cal-open .note-only,
+    .app.cal-open .note-counts { display: none !important; }
+
+    .cal-sheet { padding-bottom: 0; }
+
+    .cal-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cal-line .note-header-rule { margin: 0; }
+    .cal-line + .cal-line { min-height: 42px; margin-bottom: 14px; }
+
+    .cal-title {
+      font-family: var(--title-font);
+      font-size: clamp(22px, 3vw, 36px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+
+    .cal-tabs, .cal-nav { display: flex; flex-shrink: 0; }
+
+    .cal-tab {
+      height: 34px;
+      padding: 0 10px;
+      font-size: 15px;
+      color: var(--ink-muted);
+    }
+
+    .cal-tab:hover { color: var(--ink); }
+
+    .cal-tab[aria-pressed="true"] {
+      color: var(--ink);
+      font-weight: 700;
+      background: var(--pencil-line) center bottom 3px / calc(100% - 10px) 7px no-repeat;
+    }
+
+    .cal-nav button {
+      min-width: 36px;
+      height: 40px;
+      font-size: 24px;
+      line-height: 1;
+      border-radius: 4px;
+    }
+
+    .cal-nav button:hover { background: var(--paper-hover); }
+    .cal-nav .cal-now { padding: 0 8px; font-size: 14px; color: var(--ink-muted); }
+
+    .cal-picker.filtered .cat-opt:not(.active) { background: color-mix(in oklab, var(--ch-bg) 35%, var(--desk)); color: var(--ink); }
+
+    /* Reaches both edges of the sheet so that its rules cross the margin */
+    .cal-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin: 0 calc(-1 * var(--sheet-r)) 34px calc(-1 * var(--sheet-l)); /* clear of the folded corner */
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .cal-ruled {
+      flex: 1 0 auto;
+      padding: 0 var(--sheet-r) var(--line) var(--sheet-l);
+      font-family: var(--editor-font);
+      font-size: var(--editor-size);
+      line-height: var(--line);
+      background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--line-color) calc(var(--line) - 1px) var(--line)) 0 -5px;
+    }
+
+    .grid-on .cal-ruled {
+      background:
+        repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--line-color) calc(var(--line) - 1px) var(--line)) 0 -5px,
+        repeating-linear-gradient(90deg, transparent 0 calc(var(--line) - 1px), var(--line-color) calc(var(--line) - 1px) var(--line));
+    }
+
+    .cal-ruled h2 {
+      font-family: var(--title-font);
+      font-size: 1.15em;
+      line-height: var(--line);
+    }
+
+    .cal-ruled section + section { margin-top: var(--line); }
+    .cal-ruled p { color: var(--ink-muted); }
+
+    .cal-more { color: var(--c-link); font-weight: 600; text-align: left; }
+    .cal-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    .cal-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, auto) auto;
+      column-gap: 10px;
+      align-items: start;
+    }
+
+    /* The day is written in the margin, where notes carry their folio number */
+    .cal-num {
+      position: absolute;
+      left: calc(-1 * var(--sheet-l));
+      width: var(--margin-x);
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--margin);
+    }
+
+    .cal-row .check-box { position: relative; }
+    .cal-row .check-box::after { content: ''; position: absolute; inset: -7px -9px; }
+    .cal-text { text-align: left; overflow-wrap: anywhere; user-select: text; }
+    .cal-text:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .cal-row.done .cal-text { color: var(--ink-muted); text-decoration: line-through; }
+
+    .cal-note {
+      max-width: 190px;
+      margin-top: calc((var(--line) - 22px) / 2);
+      padding: 0 8px;
+      border-radius: 3px;
+      background: var(--ch-bg);
+      color: var(--ch-fg);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 22px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cal-when { min-width: 82px; text-align: right; font-family: var(--font-sans); font-size: 14px; color: var(--ink-muted); white-space: nowrap; }
+    .cal-when.cal-late { color: color-mix(in oklab, var(--margin) 72%, var(--ink)); }
+
+    .cal-week, .cal-grid {
+      flex: none;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      margin: 0 var(--sheet-r) 0 var(--sheet-l);
+    }
+
+    .cal-week { padding-bottom: 4px; font-size: 13px; color: var(--ink-muted); text-align: center; }
+    .cal-grid { margin-bottom: 14px; border: solid var(--line-color); border-width: 1px 0 0 1px; }
+
+    .cal-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      height: var(--cell);
+      padding: 3px;
+      border: solid var(--line-color);
+      border-width: 0 1px 1px 0;
+      overflow: hidden;
+    }
+
+    .cal-cell:hover { background: var(--paper-sub); }
+    .cal-cell.out .cal-day-num { color: var(--ink-faint); font-weight: 400; }
+    .cal-cell.selected { box-shadow: inset 0 0 0 2px var(--ink); }
+
+    .cal-day-num {
+      align-self: flex-start;
+      min-width: 22px;
+      padding: 0 4px;
+      border-radius: 3px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 22px;
+      text-align: center;
+    }
+
+    .cal-cell.today .cal-day-num { background: var(--margin); color: #FFFFFF; font-weight: 700; }
+    [data-theme="carbon"] .cal-cell.today .cal-day-num { color: #1A1A1C; }
+
+    .cal-chip {
+      flex: none;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 3px;
+      background: var(--ch-bg);
+      color: var(--ch-fg);
+      font-size: 12px;
+      line-height: 19px;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cal-chip.done { background: color-mix(in oklab, var(--ch-bg) 32%, var(--paper)); color: var(--ink-muted); text-decoration: line-through; }
+    .cal-extra { font-size: 12px; line-height: 19px; color: var(--ink-muted); text-align: left; padding-left: 5px; }
+
+    .cal-dots { display: flex; flex-wrap: wrap; justify-content: center; align-self: center; gap: 3px; }
+    .cal-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--ch-bg); }
+    .cal-dots i.done { background: none; border: 2px solid var(--ch-bg); }
+
+    /* Date of a task, inside the note */
+    .due {
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--paper-hover);
+      font-size: 0.88em;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .due.today { background: var(--c-mango); color: #2B2B2E; }
+    .due.late { background: color-mix(in oklab, var(--margin) 26%, var(--paper)); }
+
+    @media (max-width: 820px) {
+      .cal-entry { padding: 12px; }
+      .cal-line + .cal-line { min-height: 40px; margin-bottom: 8px; }
+      .cal-num { font-size: 17px; }
+      .cal-nav .cal-now { display: none; }
+      .cal-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+      .cal-text { grid-column: 2 / -1; }
+      .cal-note { grid-column: 2; justify-self: start; max-width: 100%; }
+      .cal-cell { align-items: center; padding: 3px 0; gap: 4px; }
+      .cal-day-num { align-self: center; }
+    }
+
+    /* =========================================
        BOTTOM STATUS BAR
     ========================================= */
     .statusbar {
@@ -3198,6 +3448,8 @@
       .rings,
       .pager,
       .turn,
+      .cal-line button,
+      .cal-row .check-box::after,
       .canvas-inner::before,
       .canvas-inner::after,
       .modal-backdrop,
@@ -3217,6 +3469,7 @@
       .notebook,
       .canvas-inner,
       .editor-body-wrap,
+      .cal-body,
       .preview-col {
         display: block !important;
         height: auto !important;
@@ -3230,6 +3483,8 @@
         margin: 0 !important;
         max-width: none !important;
       }
+
+      .cal-sheet { --ink: #2B2B2E; --ink-muted: #5C5B59; --paper: #FFFFFF; --line-color: #DDDCD8; --c-link: #1C7F5E; --margin: #E5484D; }
 
       .note-header-rule {
         color: #5C5B59 !important;
@@ -4108,6 +4363,13 @@
     <main class="workspace">
       <!-- SIDEBAR INDEX -->
       <aside class="sidebar" aria-label="Índice">
+        <button class="cal-entry" id="calEntry" title="Calendario (Alt+C)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+            <path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v2.5M10.5 2v2.5"/>
+          </svg>
+          <b>Calendario</b>
+          <span id="calSummary"></span>
+        </button>
         <div class="filter-bar">
           <button class="filter-tab active" data-scope="all">
             <span>Todas</span>
@@ -4236,6 +4498,25 @@
               <button type="button" id="pageNext" title="Hoja siguiente (AvPág)" aria-label="Hoja siguiente">›</button>
             </div>
           </div>
+          <div class="canvas-inner cal-sheet" id="calSheet" role="region" aria-label="Calendario">
+            <div class="dividers"><div class="cat-picker cal-picker" id="calPicker" role="group" aria-label="Ver un solo canal"></div></div>
+            <div class="cal-line">
+              <div class="note-header-rule" id="calSub"></div>
+              <div class="cal-tabs" role="group" aria-label="Vista del calendario">
+                <button class="cal-tab" data-cal-view="hoy">Hoy</button>
+                <button class="cal-tab" data-cal-view="mes">Mes</button>
+              </div>
+            </div>
+            <div class="cal-line">
+              <h1 class="cal-title" id="calTitle" aria-live="polite"></h1>
+              <div class="cal-nav" id="calNav">
+                <button class="cal-now" id="calNow">Este mes</button>
+                <button id="calPrev" title="Mes anterior (RePág)" aria-label="Mes anterior">‹</button>
+                <button id="calNext" title="Mes siguiente (AvPág)" aria-label="Mes siguiente">›</button>
+              </div>
+            </div>
+            <div class="cal-body" id="calBody"></div>
+          </div>
           <div class="rings" aria-hidden="true"></div>
          </div>
         </div>
@@ -4265,7 +4546,7 @@
         <span id="statusState">Guardado</span>
         <span class="status-tasks" id="statusTasks"></span>
       </div>
-      <div class="status-group">
+      <div class="status-group note-counts">
         <span id="statusWords">0 palabras</span>
         <span id="statusChars">0 caracteres</span>
         <span id="statusLines">0 líneas</span>
@@ -4444,6 +4725,8 @@
         <tr><td>Comandos</td><td><span class="keycap">Ctrl</span> <span class="keycap">K</span></td></tr>
         <tr><td>Nueva</td><td><span class="keycap">Alt</span> <span class="keycap">N</span></td></tr>
         <tr><td>Buscar</td><td><span class="keycap">/</span></td></tr>
+        <tr><td>Calendario</td><td><span class="keycap">Alt</span> <span class="keycap">C</span></td></tr>
+        <tr><td>Fecha de una tarea</td><td><span class="keycap">@28/12</span></td></tr>
         <tr><td>Fijar</td><td><span class="keycap">Alt</span> <span class="keycap">P</span></td></tr>
         <tr><td>Editar / vista</td><td><span class="keycap">Alt</span> <span class="keycap">V</span></td></tr>
         <tr><td>Dividir</td><td><span class="keycap">Alt</span> <span class="keycap">S</span></td></tr>
@@ -4522,6 +4805,7 @@
       let activeTag = null;
       let sortBy = prefs.sortBy || 'updated';
       let viewMode = prefs.viewMode || 'edit'; // 'edit' | 'split' | 'preview'
+      let calOpen = false; // the calendar sheet is in view instead of a note
       let searchQuery = '';
       let lastDeleted = null;
       let toastTimer = null;
@@ -4654,6 +4938,10 @@
               if (target) selectNote(target.id);
             },
             hydrateImages: el => hydrateMediaImages(el),
+            taskDate: (text, done) => {
+              const due = findDue(text);
+              return due && { from: due.index, to: due.index + due.length, cls: `due ${dueState(due.day, done)}` };
+            },
             onKey: e => handleBodyKey(e),
             onView: change => followCaret(change),
             ownsScroll: () => bookOn()
@@ -5618,6 +5906,7 @@
           deletedNoteIds.clear();
           notes = [];
           activeId = null;
+          calOpen = false;
           renderAll();
           showGateScreen();
         }
@@ -5720,7 +6009,7 @@
       }
 
       function getActiveNote() {
-        return notes.find(n => n.id === activeId) || null;
+        return calOpen ? null : notes.find(n => n.id === activeId) || null;
       }
 
       function escapeHtml(str) {
@@ -5944,6 +6233,7 @@
         });
 
         buildChannelStrip();
+        renderCalEntry();
 
         const tagCounts = new Map();
         notes.forEach(n => (n.tags || []).forEach(t => tagCounts.set(t, (tagCounts.get(t) || 0) + 1)));
@@ -6003,7 +6293,7 @@
             .replace(/\s+/g, ' ')
             .trim();
           const excerpt = cleanBody || '—';
-          const isActive = n.id === activeId;
+          const isActive = !calOpen && n.id === activeId;
           const tagsHtml = (n.tags || []).slice(0, 3).map(t => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join('');
           const taskStats = parseTaskStats(n.body);
           const taskPct = taskStats ? Math.round((taskStats.done / taskStats.total) * 100) : 0;
@@ -6047,6 +6337,12 @@
 
       // Render Editor
       function renderEditor() {
+        app.classList.toggle('cal-open', calOpen);
+        editorPane.classList.toggle('cal-open', calOpen);
+        if (calOpen) {
+          renderCalendar();
+          return;
+        }
         const note = getActiveNote();
         if (!note) {
           editorPane.classList.add('no-note');
@@ -6204,22 +6500,25 @@
 
       // A picture of the sheet as it looks on a given page
       function copySheet(page, cls) {
-        const turn = document.createElement('div');
-        turn.className = `turn ${cls}`;
-        turn.inert = true;
-        turn.setAttribute('aria-hidden', 'true');
         const copy = sheet.cloneNode(true);
         copy.querySelectorAll('.dividers, .cm-cursorLayer, .cm-selectionLayer, .wiki-suggest').forEach(el => el.remove());
         copy.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
         copy.querySelector('.title-input').value = titleInput.value;
         copy.querySelector('.pager span').textContent = `Hoja ${page + 1} de ${bookStarts.length}`;
+        addTurn(copy, cls);
+        placePage(copy, page);
+      }
+
+      function addTurn(copy, cls) {
+        const turn = document.createElement('div');
+        turn.className = `turn ${cls}`;
+        turn.inert = true;
+        turn.setAttribute('aria-hidden', 'true');
         [copy, ...copy.querySelectorAll('[id]')].forEach(el => el.removeAttribute('id'));
         const back = document.createElement('div');
         back.className = 'turn-back';
         turn.append(copy, back);
         notebook.append(turn);
-        placePage(copy, page);
-        return turn;
       }
 
       function goToPage(page) {
@@ -6247,6 +6546,12 @@
         if (document.activeElement === bodyInput) bodyInput.caretTo(bookStarts[page]);
       }
 
+      function pageAt(y) {
+        let page = 0;
+        while (page < bookStarts.length - 1 && bookStarts[page + 1] <= y) page++;
+        return page;
+      }
+
       function toggleBook() {
         prefs.book = prefs.book === false;
         savePrefs();
@@ -6266,9 +6571,7 @@
           const page = bookPage;
           layoutBook();
           if (!toCaret || document.activeElement !== bodyInput) return;
-          const y = bodyInput.caretTop() + 4;
-          let target = 0;
-          while (target < bookStarts.length - 1 && bookStarts[target + 1] <= y) target++;
+          const target = pageAt(bodyInput.caretTop() + 4);
           bookPage = Math.min(page, bookStarts.length - 1);
           if (target !== bookPage) goToPage(target);
         });
@@ -6425,12 +6728,17 @@
           if (checkMatch) {
             closeLists();
             const done = checkMatch[1].toLowerCase() === 'x';
+            const due = findDue(checkMatch[2]);
+            let text = checkMatch[2];
+            if (due) text = `${text.slice(0, due.index)}\u0001${text.slice(due.index + due.length)}`;
+            text = formatInline(text);
+            if (due) text = text.replace('\u0001', `<span class="due ${dueState(due.day, done)}">${formatDay(due.day)}</span>`);
             html += `
               <div class="check-row ${done ? 'done' : ''}" data-line="${idx}">
                 <span class="check-box">
                   ${done ? PENCIL_CHECK : ''}
                 </span>
-                <span class="check-text">${formatInline(checkMatch[2])}</span>
+                <span class="check-text">${text}</span>
               </div>
             `;
             return;
@@ -6480,6 +6788,363 @@
 
         bodyPreview.innerHTML = html || '<p style="color:var(--ink-faint);">—</p>';
         hydrateMediaImages(bodyPreview);
+      }
+
+      // ---------- Calendar: dates live in the task text, as @28/12 or @28/12/2027 ----------
+      // Days are whole numbers (days since 1970), so there are no hours or time zones to go wrong
+      const DAY_MS = 864e5;
+      const CAL_AHEAD = 14; // days that count as "coming up"
+      const calSheet = $('calSheet');
+      const calBody = $('calBody');
+      let calView = 'hoy'; // 'hoy' | 'mes'
+      let calCat = null; // only this channel
+      let calMonth = null; // first day of the month in view
+      let calDay = null; // selected day
+      let calItems = []; // tasks on the sheet, in the order they are drawn
+      let knownToday = todayNumber();
+
+      function dayNumber(y, m, d) {
+        const t = new Date(Date.UTC(y, m - 1, d));
+        return t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.getTime() / DAY_MS : null;
+      }
+
+      function todayNumber() {
+        const d = new Date();
+        return dayNumber(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      }
+
+      function dayDate(day) {
+        return new Date(day * DAY_MS);
+      }
+
+      function formatDay(day, opts = {}) {
+        const date = dayDate(day);
+        const year = date.getUTCFullYear() === dayDate(todayNumber()).getUTCFullYear() ? {} : { year: 'numeric' };
+        return date.toLocaleDateString('es', { day: 'numeric', month: 'short', ...year, ...opts, timeZone: 'UTC' });
+      }
+
+      function monthStart(day, step = 0) {
+        const d = dayDate(day);
+        return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + step, 1) / DAY_MS;
+      }
+
+      // First date of a task. Without a year it is the nearest one: in December, @03/01 is next January
+      function findDue(text) {
+        if (!text.includes('@')) return null;
+        const plain = text.replace(/`[^`]+`|\[\[[^\]]+\]\]/g, m => ' '.repeat(m.length));
+        for (const m of plain.matchAll(/(^|[\s([*_=~])@(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?(?![\d/])/g)) {
+          const [, lead, d, mo, y] = m;
+          let day = null;
+          if (y) {
+            day = dayNumber(y.length === 2 ? 2000 + Number(y) : Number(y), Number(mo), Number(d));
+          } else {
+            const today = todayNumber();
+            const year = dayDate(today).getUTCFullYear();
+            for (let i = year - 4; i <= year + 4; i++) {
+              const at = dayNumber(i, Number(mo), Number(d));
+              if (at !== null && (day === null || Math.abs(at - today) < Math.abs(day - today))) day = at;
+            }
+          }
+          if (day !== null) return { day, index: m.index + lead.length, length: m[0].length - lead.length };
+        }
+        return null;
+      }
+
+      function dueState(day, done) {
+        const today = todayNumber();
+        if (done || day > today) return '';
+        return day === today ? 'today' : 'late';
+      }
+
+      function plainTask(text) {
+        return text
+          .replace(/!\[\[[^\]]+\]\]/g, '')
+          .replace(/\[\[([^\]]+)\]\]/g, '$1')
+          .replace(/\*\*|==|~~|__|[`*]/g, '')
+          .replace(/\(\s*\)/g, '')
+          .replace(/\s+/g, ' ')
+          .trim() || 'Tarea sin texto';
+      }
+
+      function datedTasks() {
+        const list = [];
+        notes.forEach(note => {
+          if (!(note.body || '').includes('@')) return;
+          const lines = note.body.split('\n');
+          const fences = lines.flatMap((l, i) => (l.trim().startsWith('```') ? [i] : []));
+          if (fences.length % 2) fences.pop();
+          lines.forEach((raw, line) => {
+            const m = /^\s*-\s*\[([ xX])\]\s*(.*)$/.exec(raw);
+            if (!m || fences.filter(f => f < line).length % 2) return;
+            const due = findDue(m[2]);
+            if (!due) return;
+            list.push({
+              noteId: note.id,
+              line,
+              raw,
+              day: due.day,
+              done: m[1] !== ' ',
+              text: plainTask(m[2].slice(0, due.index) + m[2].slice(due.index + due.length)),
+              title: note.title || 'Sin título',
+              cat: CAT_MAP[note.category] || CATEGORIES[0]
+            });
+          });
+        });
+        return list.sort((a, b) => a.day - b.day || a.done - b.done);
+      }
+
+      function plural(n, one, many) {
+        return `${n} ${n === 1 ? one : many}`;
+      }
+
+      function renderCalEntry() {
+        const today = todayNumber();
+        const open = datedTasks().filter(t => !t.done);
+        const late = open.filter(t => t.day < today).length;
+        const now = open.filter(t => t.day === today).length;
+        $('calSummary').innerHTML = [
+          late ? `<i class="cal-late" style="font-style:normal">${plural(late, 'vencida', 'vencidas')}</i>` : '',
+          now ? `${now} para hoy` : ''
+        ].filter(Boolean).join(' · ');
+        $('calEntry').classList.toggle('active', calOpen);
+      }
+
+      // showDay: the first task of each day carries its number in the margin
+      function calRow(task, showDay, showWhen) {
+        const today = todayNumber();
+        const diff = task.day - today;
+        const late = diff < 0 && !task.done;
+        const when = diff === 0 ? ''
+          : diff === 1 ? 'mañana'
+          : diff === -1 ? 'ayer'
+          : late ? `hace ${-diff} días`
+          : formatDay(task.day, { weekday: 'short', year: undefined }).replace(',', '');
+        const i = calItems.push(task) - 1;
+        return `
+          <div class="cal-row ${task.done ? 'done' : ''}" style="--ch-bg:${task.cat.bg};--ch-fg:${task.cat.fg};">
+            ${showDay ? `<span class="cal-num" title="${escapeHtml(formatDay(task.day, { month: 'long' }))}">${dayDate(task.day).getUTCDate()}</span>` : ''}
+            <button class="check-box" role="checkbox" aria-checked="${task.done}" aria-label="${escapeHtml(task.text)}" data-cal-check="${i}" data-key="c${task.noteId}:${task.line}">${task.done ? PENCIL_CHECK : ''}</button>
+            <button class="cal-text" data-cal-open="${i}" data-key="t${task.noteId}:${task.line}" title="Abrir la nota">${escapeHtml(task.text)}</button>
+            <span class="cal-note" title="${escapeHtml(`${task.title} · ${catName(task.cat)}`)}">${escapeHtml(task.title)}</span>
+            ${showWhen ? `<span class="cal-when ${late ? 'cal-late' : ''}">${when}</span>` : ''}
+          </div>
+        `;
+      }
+
+      function calSection(title, list, empty = '') {
+        if (!list.length && !empty) return '';
+        const rows = list.map((t, i) => calRow(t, i === 0 || list[i - 1].day !== t.day, true)).join('');
+        return `<section><h2>${title}</h2>${rows || `<p>${empty}</p>`}</section>`;
+      }
+
+      const CAL_HOWTO = 'Escribe <span class="due">@28/12</span> en una tarea de cualquier nota y aparecerá aquí.';
+
+      function renderCalToday(tasks) {
+        const today = todayNumber();
+        const open = tasks.filter(t => !t.done);
+        const later = open.filter(t => t.day > today + CAL_AHEAD);
+        $('calTitle').textContent = 'Hoy';
+        const long = formatDay(today, { weekday: 'long', month: 'long' });
+        $('calSub').textContent = long.charAt(0).toUpperCase() + long.slice(1);
+        calBody.innerHTML = `
+          <div class="cal-ruled">
+            ${calSection('Vencido', open.filter(t => t.day < today))}
+            ${calSection('Para hoy', tasks.filter(t => t.day === today), tasks.length ? 'Nada para hoy.' : CAL_HOWTO)}
+            ${calSection('Próximo', open.filter(t => t.day > today && t.day <= today + CAL_AHEAD))}
+            ${later.length ? `<section><button class="cal-more" data-cal-go="${later[0].day}" data-key="more">${later.length} más adelante, desde el ${formatDay(later[0].day)}</button></section>` : ''}
+          </div>
+        `;
+      }
+
+      function renderCalMonth(tasks) {
+        const today = todayNumber();
+        const next = monthStart(calMonth, 1);
+        const first = calMonth - (calMonth + 3) % 7; // weeks start on Monday
+        const weeks = Math.ceil((next - first) / 7);
+        const byDay = new Map();
+        tasks.forEach(t => byDay.set(t.day, [...(byDay.get(t.day) || []), t]));
+
+        const name = dayDate(calMonth).toLocaleDateString('es', { month: 'long', timeZone: 'UTC' });
+        $('calTitle').textContent = `${name.charAt(0).toUpperCase()}${name.slice(1)} ${dayDate(calMonth).getUTCFullYear()}`;
+        const inMonth = tasks.filter(t => t.day >= calMonth && t.day < next).length;
+        $('calSub').textContent = inMonth ? plural(inMonth, 'tarea con fecha', 'tareas con fecha') : 'Sin tareas con fecha';
+
+        // Days share the height that is left over by the list of the selected one
+        const small = window.innerWidth <= 820;
+        const line = parseFloat(getComputedStyle(bodyInput).lineHeight) || 30;
+        const room = (calBody.clientHeight - 38 - line * 4) / weeks;
+        const cell = Math.floor(Math.max(small ? 42 : 52, Math.min(small ? 56 : 112, room)));
+        const slots = Math.floor((cell - 26) / 21);
+
+        let cells = '';
+        for (let day = first; day < first + weeks * 7; day++) {
+          const list = byDay.get(day) || [];
+          const dots = small || (slots < 2 && list.length > 1); // no room for names, but the colors stay
+          const color = t => `class="${dots ? '' : 'cal-chip '}${t.done ? 'done' : ''}" style="--ch-bg:${t.cat.bg};--ch-fg:${t.cat.fg};"`;
+          const shown = list.length > slots ? slots - 1 : slots;
+          const inside = dots
+            ? `<span class="cal-dots">${list.slice(0, small ? 3 : 8).map(t => `<i ${color(t)}></i>`).join('')}</span>`
+            : list.slice(0, shown).map(t => `<span ${color(t)}>${escapeHtml(t.text)}</span>`).join('')
+              + (list.length > shown ? `<span class="cal-extra">+${list.length - shown} más</span>` : '');
+          const label = `${formatDay(day, { weekday: 'long', month: 'long' })}, ${list.length ? plural(list.length, 'tarea', 'tareas') : 'sin tareas'}`;
+          cells += `
+            <button class="cal-cell ${day < calMonth || day >= next ? 'out' : ''} ${day === today ? 'today' : ''} ${day === calDay ? 'selected' : ''}"
+                    data-day="${day}" data-key="d${day}" tabindex="${day === calDay ? 0 : -1}"
+                    aria-label="${label}" aria-pressed="${day === calDay}"${day === today ? ' aria-current="date"' : ''}>
+              <span class="cal-day-num">${dayDate(day).getUTCDate()}</span>${inside}
+            </button>
+          `;
+        }
+
+        const chosen = byDay.get(calDay) || [];
+        const title = calDay === today ? 'Hoy' : formatDay(calDay, { weekday: 'long', month: 'long', year: undefined });
+        calBody.innerHTML = `
+          <div class="cal-week" aria-hidden="true">${['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(d => `<span>${d}</span>`).join('')}</div>
+          <div class="cal-grid" style="--cell:${cell}px">${cells}</div>
+          <div class="cal-ruled">
+            <section>
+              <h2>${title.charAt(0).toUpperCase()}${title.slice(1)}</h2>
+              ${chosen.map(t => calRow(t, false, false)).join('') || `<p>${tasks.length ? 'Sin tareas este día.' : CAL_HOWTO}</p>`}
+            </section>
+          </div>
+        `;
+      }
+
+      function renderCalendar() {
+        clearTurn();
+        editorPane.classList.remove('no-note', 'mode-split', 'mode-preview');
+        editorPane.classList.add('mode-edit');
+        layoutBook();
+        if (calCat && !CAT_MAP[calCat]) calCat = null;
+        // The cover stays neutral so that the colors on the sheet belong to the channels
+        editorPane.style.setProperty('--ch-bg', calCat ? CAT_MAP[calCat].bg : '#BEBCB6');
+        $('calPicker').classList.toggle('filtered', Boolean(calCat));
+        $('calPicker').innerHTML = CATEGORIES.map(c => `
+          <button class="cat-opt ${calCat === c.id ? 'active' : ''}" data-cal-cat="${c.id}" aria-pressed="${calCat === c.id}"
+                  style="--ch-bg:${c.bg};--ch-fg:${c.fg};" title="Ver solo ${escapeHtml(catName(c))}">
+            <span class="cat-name">${escapeHtml(catName(c))}</span>
+          </button>
+        `).join('');
+
+        const today = todayNumber();
+        if (calDay === null) calDay = today;
+        if (calMonth === null) calMonth = monthStart(calDay);
+        const month = calView === 'mes';
+        calSheet.querySelectorAll('[data-cal-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.calView === calView)));
+        $('calNav').hidden = !month;
+        $('calNow').hidden = calMonth === monthStart(today);
+        statusId.textContent = 'Calendario';
+        statusTasks.classList.remove('visible');
+
+        const key = calBody.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+        const top = calBody.scrollTop;
+        calItems = [];
+        const tasks = datedTasks().filter(t => !calCat || t.cat.id === calCat);
+        if (month) renderCalMonth(tasks);
+        else renderCalToday(tasks);
+        calBody.scrollTop = top;
+        if (key) calBody.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+      }
+
+      // Changes what the calendar shows by turning its sheet
+      function turnCalendar(step, change) {
+        const animate = editorPane.classList.contains('book') && !reducedMotion.matches;
+        const copy = () => {
+          const el = calSheet.cloneNode(true);
+          el.querySelector('.dividers').remove();
+          return el;
+        };
+        const old = animate && copy();
+        const top = calBody.scrollTop;
+        change();
+        renderCalendar();
+        calBody.scrollTop = 0;
+        if (!animate) return;
+        addTurn(old, step > 0 ? 'forward' : 'still');
+        old.querySelector('.cal-body').scrollTop = top;
+        if (step < 0) addTurn(copy(), 'backward');
+        turnTimer = setTimeout(clearTurn, 640);
+      }
+
+      function openCalendar(view = 'hoy') {
+        calOpen = true;
+        calView = view;
+        calDay = todayNumber();
+        calMonth = monthStart(calDay);
+        closeWikiSuggest();
+        app.classList.add('mobile-editor');
+        renderAll();
+        calBody.scrollTop = 0;
+      }
+
+      function setCalView(view) {
+        if (view === calView) return;
+        turnCalendar(view === 'mes' ? 1 : -1, () => {
+          calView = view;
+          calDay = todayNumber();
+          calMonth = monthStart(calDay);
+        });
+      }
+
+      function showCalMonth(first) {
+        if (first === calMonth) return;
+        turnCalendar(first > calMonth ? 1 : -1, () => {
+          calMonth = first;
+          const today = todayNumber();
+          const next = monthStart(first, 1);
+          const busy = datedTasks().find(t => t.day >= first && t.day < next && (!calCat || t.cat.id === calCat));
+          calDay = today >= first && today < next ? today : busy ? busy.day : first;
+        });
+      }
+
+      function selectCalDay(day) {
+        const first = monthStart(day);
+        if (first !== calMonth) {
+          turnCalendar(first > calMonth ? 1 : -1, () => { calMonth = first; calDay = day; });
+        } else {
+          calDay = day;
+          renderCalendar();
+        }
+      }
+
+      function toggleCalTask(task) {
+        const note = notes.find(n => n.id === task.noteId);
+        const lines = (note?.body || '').split('\n');
+        // The note may have changed on another device since the sheet was drawn
+        if (!note || lines[task.line] !== task.raw) {
+          renderAll();
+          showToast('La nota cambió. Inténtalo de nuevo.');
+          return;
+        }
+        const raw = task.raw.replace(/\[[ xX]\]/, task.done ? '[ ]' : '[x]');
+        lines[task.line] = raw;
+        note.body = lines.join('\n');
+        note.updatedAt = Date.now();
+        saveNotes(note);
+        renderAll();
+        // Late and coming tasks leave the Today sheet once done
+        if (!task.done && calView === 'hoy' && task.day !== todayNumber()) {
+          showToast('Tarea hecha', 'Deshacer', () => toggleCalTask({ ...task, raw, done: true }));
+        }
+      }
+
+      // Opens the note on the sheet where the task is written
+      function openCalTask(task) {
+        const note = notes.find(n => n.id === task.noteId);
+        if (!note) return renderAll();
+        selectNote(note.id);
+        const at = note.body.split('\n').slice(0, task.line + 1).join('\n').length;
+        requestAnimationFrame(() => {
+          if (editorPane.classList.contains('mode-preview')) {
+            const row = bodyPreview.querySelector(`.check-row[data-line="${task.line}"]`);
+            if (!row) return;
+            if (bookOn()) showPage(pageAt(row.getBoundingClientRect().top - bodyPreview.getBoundingClientRect().top + 4));
+            else row.scrollIntoView({ block: 'center' });
+            return;
+          }
+          bodyInput.setSelectionRange(at, at);
+          if (bookOn()) showPage(pageAt(bodyInput.caretTop() + 4));
+        });
       }
 
       function renderAll() {
@@ -6578,13 +7243,15 @@
       function buildCmdPool() {
         const actions = [
           { group: 'Acción', label: 'Nueva nota', meta: 'Alt+N', run: () => createNote() },
+          { group: 'Acción', label: 'Calendario: Hoy', meta: 'Alt+C', run: () => openCalendar('hoy') },
+          { group: 'Acción', label: 'Calendario: mes', meta: '', run: () => openCalendar('mes') },
           { group: 'Acción', label: prefs.theme === 'carbon' ? 'Cambiar a tema Día' : 'Cambiar a tema Noche', meta: 'Alt+T', run: () => toggleTheme() },
           { group: 'Acción', label: 'Dividir (Editar + Vista)', meta: 'Alt+S', run: () => setViewMode(viewMode === 'split' ? 'edit' : 'split') },
           { group: 'Acción', label: 'Alternar Vista / Editar', meta: 'Alt+V', run: () => setViewMode(viewMode === 'preview' ? 'edit' : 'preview') },
           { group: 'Acción', label: 'Modo Foco', meta: 'Alt+F', run: () => toggleFocus() },
           { group: 'Acción', label: 'Papel de rayas / cuadros', meta: 'Alt+G', run: () => toggleGrid() },
           { group: 'Acción', label: 'Modo cuaderno / hoja libre', meta: 'Alt+H', run: () => toggleBook() },
-          { group: 'Acción', label: 'Fijar / Desfijar nota activa', meta: 'Alt+P', run: () => { if (activeId) togglePin(activeId); } },
+          { group: 'Acción', label: 'Fijar / Desfijar nota activa', meta: 'Alt+P', run: () => { if (getActiveNote()) togglePin(activeId); } },
           { group: 'Acción', label: 'Duplicar nota activa', meta: '', run: () => duplicateActiveNote() },
           { group: 'Acción', label: 'Exportar nota como .MD', meta: '.MD', run: () => exportNoteMd() },
           { group: 'Acción', label: 'Imprimir ficha / PDF', meta: 'Ctrl+P', run: () => triggerPrint() },
@@ -6679,6 +7346,7 @@
         };
         notes.unshift(note);
         activeId = note.id;
+        calOpen = false;
         if (viewMode === 'preview') viewMode = 'edit';
         saveNotes();
         // Show the editor before rendering: hidden textareas measure 0px tall on mobile
@@ -6693,6 +7361,7 @@
 
       function selectNote(id) {
         activeId = id;
+        calOpen = false;
         closeWikiSuggest();
         // Show the editor before rendering: hidden textareas measure 0px tall on mobile
         app.classList.add('mobile-editor');
@@ -6700,6 +7369,7 @@
       }
 
       function setViewMode(mode) {
+        if (calOpen) return;
         viewMode = mode;
         prefs.viewMode = mode;
         savePrefs();
@@ -7074,6 +7744,55 @@
       const bookResize = new ResizeObserver(() => requestAnimationFrame(layoutBook));
       [notebook, bodyPreview, mediaDock, sheet.querySelector('.note-head-wrap')].forEach(el => bookResize.observe(el));
       document.fonts?.ready.then(layoutBook);
+
+      // Calendar sheet
+      $('calEntry').addEventListener('click', () => openCalendar());
+      $('calPrev').addEventListener('click', () => showCalMonth(monthStart(calMonth, -1)));
+      $('calNext').addEventListener('click', () => showCalMonth(monthStart(calMonth, 1)));
+      $('calNow').addEventListener('click', () => showCalMonth(monthStart(todayNumber())));
+      calSheet.addEventListener('click', (e) => {
+        const data = e.target.closest('button')?.dataset;
+        if (!data) return;
+        if (data.calView) setCalView(data.calView);
+        else if (data.calCat) {
+          calCat = calCat === data.calCat ? null : data.calCat;
+          renderCalendar();
+        } else if (data.calCheck) toggleCalTask(calItems[data.calCheck]);
+        else if (data.calOpen) openCalTask(calItems[data.calOpen]);
+        else if (data.day) selectCalDay(Number(data.day));
+        else if (data.calGo) turnCalendar(1, () => {
+          calView = 'mes';
+          calDay = Number(data.calGo);
+          calMonth = monthStart(calDay);
+        });
+      });
+      let calSwipe = null;
+      calSheet.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        calSwipe = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+      }, { passive: true });
+      calSheet.addEventListener('touchend', (e) => {
+        if (!calSwipe || calView !== 'mes' || Date.now() - calSwipe.at > 600) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - calSwipe.x;
+        if (Math.abs(dx) > 60 && Math.abs(t.clientY - calSwipe.y) < 40) showCalMonth(monthStart(calMonth, dx < 0 ? 1 : -1));
+      }, { passive: true });
+      // Cells are sized to the sheet; ignore the height changes that drawing them causes
+      let calSize = '';
+      new ResizeObserver(() => {
+        const size = `${notebook.clientWidth}x${notebook.clientHeight}x${window.innerWidth}`;
+        if (!calOpen || size === calSize) return;
+        calSize = size;
+        requestAnimationFrame(() => { if (calOpen && !notebook.querySelector('.turn')) renderCalendar(); });
+      }).observe(calSheet);
+      // A new day changes what is late, today and next
+      const checkToday = () => {
+        if (todayNumber() === knownToday) return;
+        knownToday = todayNumber();
+        renderAll();
+      };
+      setInterval(checkToday, 60000);
+      document.addEventListener('visibilitychange', checkToday);
 
       gridBtn.addEventListener('click', toggleGrid);
       bookBtn.addEventListener('click', toggleBook);
@@ -7738,7 +8457,23 @@
           return;
         }
 
-        if (!typing && (e.key === 'PageDown' || e.key === 'PageUp') && bookOn()) {
+        if (calOpen) {
+          const arrows = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+          const paging = e.key === 'PageDown' || e.key === 'PageUp';
+          if (!typing && paging && calView === 'mes') {
+            e.preventDefault();
+            showCalMonth(monthStart(calMonth, e.key === 'PageDown' ? 1 : -1));
+            return;
+          }
+          if (arrows[e.key] && document.activeElement?.matches('.cal-cell') && !e.altKey && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            selectCalDay(calDay + arrows[e.key]);
+            calBody.querySelector('.cal-cell.selected')?.focus({ preventScroll: true });
+            return;
+          }
+        }
+
+        if (!calOpen && !typing && (e.key === 'PageDown' || e.key === 'PageUp') && bookOn()) {
           e.preventDefault();
           turnPage(e.key === 'PageDown' ? 1 : -1);
           return;
@@ -7765,7 +8500,15 @@
             createNote();
           } else if (k === 'p') {
             e.preventDefault();
-            if (activeId) togglePin(activeId);
+            if (getActiveNote()) togglePin(activeId);
+          } else if (k === 'c') {
+            e.preventDefault();
+            if (calOpen) {
+              calOpen = false;
+              renderAll();
+            } else {
+              openCalendar();
+            }
           } else if (k === 'v') {
             e.preventDefault();
             setViewMode(viewMode === 'preview' ? 'edit' : 'preview');
