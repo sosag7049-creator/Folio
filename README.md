@@ -12,6 +12,7 @@ Bloc de notas en una sola página (`index.html`) con aspecto de cuaderno: tinta 
 - **Aspecto de cuaderno:** cada nota es una hoja con su número de folio, el fondo toma el color de su canal, los canales son separadores en el borde de la hoja, papel de rayas o cuadros (`Cuadros`) y temas `Día` y `Noche`.
 - **Canales cromáticos + personalizados:** 5 canales base (`IDEA`, `SISTEMA`, `TAREA`, `CITA`, `BORRADOR`) más creación de canales personalizados con selector de color y contraste automático.
 - **Escritura y formato:** `H1–H3`, negrita, cursiva, subrayado, tachado, resaltado, código, listas y casillas interactivas, tipografía (`SANS` / `SERIF` / `MONO`), escala (`S` / `M` / `L`) y modos `Editar | Dividir | Vista`.
+- **Calendario:** una hoja más del cuaderno (`Alt+C`). Una tarea con `@28/12` (o `@28/12/2027`) aparece en el mes con el color de su canal y en `Hoy`, que reúne lo vencido, lo de hoy y los próximos 14 días. La fecha es parte del texto de la nota; sin año se toma la más cercana a hoy.
 - **Conexión entre ideas:** enlaces internos `[[nota]]` con autocompletado y referencias inversas (`VÍNCULOS`).
 - **Imágenes editoriales:** adjuntar, arrastrar o pegar (`Ctrl+V`) con 4 modos de colocación (`ANCHO`, `CENTRO`, `IZQ`, `DER`) y adaptación al fondo (`ORIGINAL`, `FUNDIR`, `SIN FONDO` en Canvas).
 - **Modo híbrido local + nube:** `localStorage` + `IndexedDB` offline, y sincronización privada por usuario con **Supabase** (Auth Google / enlace por correo + Postgres RLS + Storage privado).
