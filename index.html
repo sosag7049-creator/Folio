@@ -2702,6 +2702,16 @@
     .cal-ruled section + section { margin-top: var(--line); }
     .cal-ruled p { color: var(--ink-muted); }
 
+    /* The next free line: tasks can be written straight on the calendar */
+    .cal-add { display: flex; align-items: center; gap: 10px; height: var(--line); }
+    .cal-add::before { content: ''; flex: none; width: 18px; height: 18px; border: 1.5px dashed var(--ink-faint); border-radius: 3px; }
+    .cal-add input { flex: 1; min-width: 0; height: var(--line); caret-color: var(--margin); }
+    .cal-add input:focus-visible { outline: none; }
+    .cal-add input::placeholder { color: var(--ink-faint); }
+    .cal-add button { padding: 0 8px; font-family: var(--font-sans); font-size: 14px; font-weight: 600; line-height: var(--line); color: var(--c-link); }
+    .cal-add input:placeholder-shown + button { visibility: hidden; }
+    .cal-ruled { cursor: text; }
+
     .cal-more { color: var(--c-link); font-weight: 600; text-align: left; }
     .cal-more:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -2830,6 +2840,7 @@
       .cal-entry { padding: 12px; }
       .cal-line + .cal-line { min-height: 40px; margin-bottom: 8px; }
       .cal-num { font-size: 17px; }
+      .cal-add input { font-size: max(16px, 1em); }
       .cal-nav .cal-now { display: none; }
       .cal-row { grid-template-columns: auto minmax(0, 1fr) auto; }
       .cal-text { grid-column: 2 / -1; }
@@ -3449,6 +3460,7 @@
       .pager,
       .turn,
       .cal-line button,
+      .cal-add,
       .cal-row .check-box::after,
       .canvas-inner::before,
       .canvas-inner::after,
@@ -5907,6 +5919,7 @@
           notes = [];
           activeId = null;
           calOpen = false;
+          calDraft = '';
           renderAll();
           showGateScreen();
         }
@@ -6800,6 +6813,7 @@
       let calCat = null; // only this channel
       let calMonth = null; // first day of the month in view
       let calDay = null; // selected day
+      let calDraft = ''; // task being written, kept when the sheet is drawn again
       let calItems = []; // tasks on the sheet, in the order they are drawn
       let knownToday = todayNumber();
 
@@ -6931,13 +6945,23 @@
         `;
       }
 
-      function calSection(title, list, empty = '') {
-        if (!list.length && !empty) return '';
-        const rows = list.map((t, i) => calRow(t, i === 0 || list[i - 1].day !== t.day, true)).join('');
-        return `<section><h2>${title}</h2>${rows || `<p>${empty}</p>`}</section>`;
+      function calAdd(day) {
+        const label = day === todayNumber() ? 'Escribe una tarea para hoy' : 'Escribe una tarea para este día';
+        return `
+          <form class="cal-add" data-add-day="${day}">
+            <input type="text" data-key="add" value="${escapeHtml(calDraft)}" placeholder="${label}" aria-label="${label}" autocomplete="off" enterkeyhint="done">
+            <button type="submit">Añadir</button>
+          </form>
+        `;
       }
 
-      const CAL_HOWTO = 'Escribe <span class="due">@28/12</span> en una tarea de cualquier nota y aparecerá aquí.';
+      function calSection(title, list, after = '') {
+        if (!list.length && !after) return '';
+        const rows = list.map((t, i) => calRow(t, i === 0 || list[i - 1].day !== t.day, true)).join('');
+        return `<section><h2>${title}</h2>${rows}${after}</section>`;
+      }
+
+      const CAL_HOWTO = '<p>También aparecen aquí las tareas de tus notas que lleven fecha, como <span class="due">@28/12</span>.</p>';
 
       function renderCalToday(tasks) {
         const today = todayNumber();
@@ -6949,7 +6973,7 @@
         calBody.innerHTML = `
           <div class="cal-ruled">
             ${calSection('Vencido', open.filter(t => t.day < today))}
-            ${calSection('Para hoy', tasks.filter(t => t.day === today), tasks.length ? 'Nada para hoy.' : CAL_HOWTO)}
+            ${calSection('Para hoy', tasks.filter(t => t.day === today), calAdd(today) + (tasks.length ? '' : CAL_HOWTO))}
             ${calSection('Próximo', open.filter(t => t.day > today && t.day <= today + CAL_AHEAD))}
             ${later.length ? `<section><button class="cal-more" data-cal-go="${later[0].day}" data-key="more">${later.length} más adelante, desde el ${formatDay(later[0].day)}</button></section>` : ''}
           </div>
@@ -7004,7 +7028,7 @@
           <div class="cal-ruled">
             <section>
               <h2>${title.charAt(0).toUpperCase()}${title.slice(1)}</h2>
-              ${chosen.map(t => calRow(t, false, false)).join('') || `<p>${tasks.length ? 'Sin tareas este día.' : CAL_HOWTO}</p>`}
+              ${chosen.map(t => calRow(t, false, false)).join('')}${calAdd(calDay)}${tasks.length ? '' : CAL_HOWTO}
             </section>
           </div>
         `;
@@ -7037,6 +7061,7 @@
         statusTasks.classList.remove('visible');
 
         const key = calBody.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+        const caret = key === 'add' ? document.activeElement.selectionStart : 0;
         const top = calBody.scrollTop;
         calItems = [];
         const tasks = datedTasks().filter(t => !calCat || t.cat.id === calCat);
@@ -7044,6 +7069,7 @@
         else renderCalToday(tasks);
         calBody.scrollTop = top;
         if (key) calBody.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+        if (key === 'add') calBody.querySelector('.cal-add input').setSelectionRange(caret, caret);
       }
 
       // Changes what the calendar shows by turning its sheet
@@ -7105,6 +7131,32 @@
           calDay = day;
           renderCalendar();
         }
+      }
+
+      // Tasks written on the calendar are kept in a note called Agenda, one per channel when filtering
+      function addCalTask(day) {
+        const text = calDraft.trim();
+        if (!text) return;
+        const own = findDue(text);
+        const d = dayDate(day);
+        const short = `@${pad2(d.getUTCDate())}/${pad2(d.getUTCMonth() + 1)}`;
+        const date = findDue(short).day === day ? short : `${short}/${d.getUTCFullYear()}`;
+        const line = `- [ ] ${text}${own ? '' : ` ${date}`}`;
+        const now = Date.now();
+        let note = notes.find(n => (n.title || '').trim().toLowerCase() === 'agenda' && (!calCat || n.category === calCat));
+        const created = !note;
+        if (created) {
+          note = { id: uid(), title: 'Agenda', category: calCat || 'tarea', tags: [], pinned: false, body: '', createdAt: now, updatedAt: now };
+          notes.unshift(note);
+        }
+        note.body = `${note.body || ''}${note.body && !note.body.endsWith('\n') ? '\n' : ''}${line}`;
+        note.updatedAt = now;
+        calDraft = '';
+        saveNotes(note);
+        renderAll();
+        calBody.querySelector('.cal-add')?.scrollIntoView({ block: 'nearest' });
+        if (own && own.day !== day) showToast(`Añadida al ${formatDay(own.day)}`);
+        else if (created) showToast('Guardada en una nota nueva: Agenda');
       }
 
       function toggleCalTask(task) {
@@ -7766,6 +7818,17 @@
           calMonth = monthStart(calDay);
         });
       });
+      calBody.addEventListener('input', (e) => { calDraft = e.target.value; });
+      calBody.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addCalTask(Number(e.target.dataset.addDay));
+      });
+      // Touching the empty paper starts writing
+      calBody.addEventListener('click', (e) => {
+        if (e.target.closest('.cal-ruled') && !e.target.closest('button, input') && !String(window.getSelection())) {
+          calBody.querySelector('.cal-add input').focus();
+        }
+      });
       let calSwipe = null;
       calSheet.addEventListener('touchstart', (e) => {
         const t = e.touches[0];
@@ -7782,6 +7845,12 @@
       new ResizeObserver(() => {
         const size = `${notebook.clientWidth}x${notebook.clientHeight}x${window.innerWidth}`;
         if (!calOpen || size === calSize) return;
+        // The keyboard of a phone takes half of the sheet: drawing it again would close it
+        const writing = document.activeElement?.closest('.cal-add');
+        if (writing) {
+          writing.scrollIntoView({ block: 'nearest' });
+          return;
+        }
         calSize = size;
         requestAnimationFrame(() => { if (calOpen && !notebook.querySelector('.turn')) renderCalendar(); });
       }).observe(calSheet);
