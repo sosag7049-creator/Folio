@@ -1,0 +1,12 @@
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Env & build caches
+.env
+.env.*
+.wrangler/
+node_modules/
+*.log
