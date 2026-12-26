@@ -2596,20 +2596,42 @@
     .cal-entry {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin: 2px 12px 8px;
-      padding: 9px 12px;
-      border-radius: 4px;
+      gap: 12px;
+      margin: 4px 12px 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
       background: var(--paper);
-      font-size: 14px;
       text-align: left;
       transition: background-color var(--t);
     }
 
     .cal-entry:hover { background: var(--paper-sub); }
-    .cal-entry b { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+    .cal-entry-text { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; color: var(--ink-muted); }
+    .cal-entry b { display: block; width: fit-content; font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--ink); }
     .cal-entry.active b { background: var(--pencil-line) center bottom / 100% 6px no-repeat; }
-    .cal-entry span { margin-left: auto; color: var(--ink-muted); }
+
+    /* Tear-off calendar with today's number */
+    .cal-icon {
+      flex: none;
+      width: 38px;
+      height: 40px;
+      padding-top: 11px;
+      border: 1.5px solid #2B2B2E;
+      border-radius: 5px;
+      background: linear-gradient(#E5484D 0 10px, #2B2B2E 10px 11.5px, #FFFFFF 11.5px);
+      color: #2B2B2E;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 27px;
+      text-align: center;
+    }
+
+    /* While the list is hidden, the way in is next to the note's tools */
+    .cal-quick { display: none; }
+    .app.focus-mode:not(.cal-open) .cal-quick { display: inline-flex; }
+    .cal-quick .cal-icon { width: 27px; height: 28px; padding-top: 7px; border-radius: 4px; background: linear-gradient(#E5484D 0 6px, #2B2B2E 6px 7.5px, #FFFFFF 7.5px); font-size: 13px; line-height: 19px; }
 
     .cal-late { color: color-mix(in oklab, var(--margin) 72%, var(--ink)); font-weight: 600; }
 
@@ -2854,7 +2876,8 @@
     .due.late { background: color-mix(in oklab, var(--margin) 26%, var(--paper)); }
 
     @media (max-width: 820px) {
-      .cal-entry { padding: 12px; }
+      .app.mobile-editor:not(.cal-open) .cal-quick { display: inline-flex; }
+      .app:not(.mobile-editor) .cal-quick { display: none !important; }
       .cal-line + .cal-line { min-height: 40px; margin-bottom: 8px; }
       .cal-num { font-size: 17px; }
       .cal-add input { font-size: max(16px, 1em); }
@@ -4293,6 +4316,7 @@
 
       <div class="tools-cell">
         <div class="editor-actions">
+          <button class="ed-btn cal-quick" id="calQuick" title="Calendario (Alt+C)" aria-label="Calendario"><span class="cal-icon" data-today aria-hidden="true"></span></button>
           <button class="ed-btn note-only" id="fmtToggleBtn" title="Formato y letra" aria-label="Formato y letra" aria-expanded="false">Aa</button>
           <button class="ed-btn note-only" id="pinBtn" title="Fijar (Alt+P)" aria-label="Fijar">
             <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
@@ -4393,11 +4417,11 @@
       <!-- SIDEBAR INDEX -->
       <aside class="sidebar" aria-label="Índice">
         <button class="cal-entry" id="calEntry" title="Calendario (Alt+C)">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
-            <path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v2.5M10.5 2v2.5"/>
+          <span class="cal-icon" data-today aria-hidden="true"></span>
+          <span class="cal-entry-text"><b>Calendario</b><span id="calSummary"></span></span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+            <path d="M6 3l5 5-5 5"/>
           </svg>
-          <b>Calendario</b>
-          <span id="calSummary"></span>
         </button>
         <div class="filter-bar">
           <button class="filter-tab active" data-scope="all">
@@ -6981,7 +7005,8 @@
         $('calSummary').innerHTML = [
           late ? `<i class="cal-late" style="font-style:normal">${plural(late, 'vencida', 'vencidas')}</i>` : '',
           now ? `${now} para hoy` : ''
-        ].filter(Boolean).join(' · ');
+        ].filter(Boolean).join(' · ') || 'Nada pendiente para hoy';
+        document.querySelectorAll('[data-today]').forEach(el => { el.textContent = dayDate(today).getUTCDate(); });
         $('calEntry').classList.toggle('active', calOpen);
       }
 
@@ -8028,6 +8053,7 @@
 
       // Calendar sheet
       $('calEntry').addEventListener('click', () => openCalendar());
+      $('calQuick').addEventListener('click', () => openCalendar());
       $('calPrev').addEventListener('click', () => showCalMonth(monthStart(calMonth, -1)));
       $('calNext').addEventListener('click', () => showCalMonth(monthStart(calMonth, 1)));
       $('calNow').addEventListener('click', () => showCalMonth(monthStart(todayNumber())));
